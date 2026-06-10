@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="a" data-mode="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TheoryMap — Palette Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* ---- Palette A: Manuscript ---- */
+  html[data-palette="a"][data-mode="light"] {
+    --bg: #FAF7F0; --card: #FFFFFF; --text: #1C1A17; --muted: #6B6358;
+    --accent: #A8431E; --accent-hover: #8A3517; --border: #E6DFD2;
+    --misc-bg: rgba(168,67,30,0.06); --misc-border: rgba(168,67,30,0.25);
+  }
+  html[data-palette="a"][data-mode="dark"] {
+    --bg: #17140F; --card: #211D17; --text: #F2EDE3; --muted: #A89E8E;
+    --accent: #E08A5C; --accent-hover: #F0A87E; --border: #3A332A;
+    --misc-bg: rgba(224,138,92,0.10); --misc-border: rgba(224,138,92,0.3);
+  }
+
+  /* ---- Palette B: Sunburst ---- */
+  html[data-palette="b"][data-mode="light"] {
+    --bg: #F7F4ED; --card: #FFFFFF; --text: #2A2118; --muted: #7A6F5F;
+    --accent: #C8841C; --accent-hover: #9C6A12; --border: #E2D8C3;
+    --misc-bg: rgba(200,132,28,0.08); --misc-border: rgba(200,132,28,0.3);
+  }
+  html[data-palette="b"][data-mode="dark"] {
+    --bg: #1A140D; --card: #241C12; --text: #F0E9DC; --muted: #B0A28C;
+    --accent: #E6A23C; --accent-hover: #F2B563; --border: #3D3122;
+    --misc-bg: rgba(230,162,60,0.10); --misc-border: rgba(230,162,60,0.3);
+  }
+
+  /* ---- Palette C: Slate & Copper ---- */
+  html[data-palette="c"][data-mode="light"] {
+    --bg: #F2F1ED; --card: #FFFFFF; --text: #1E2328; --muted: #5C6670;
+    --accent: #B5562B; --accent-hover: #8E4520; --border: #DCDCD6;
+    --misc-bg: rgba(181,86,43,0.06); --misc-border: rgba(181,86,43,0.25);
+  }
+  html[data-palette="c"][data-mode="dark"] {
+    --bg: #14181C; --card: #1D2227; --text: #E8EBED; --muted: #8D98A1;
+    --accent: #E08850; --accent-hover: #F2A06E; --border: #2C333A;
+    --misc-bg: rgba(224,136,80,0.10); --misc-border: rgba(224,136,80,0.3);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    transition: background .15s, color .15s;
+  }
+
+  .controls {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding: 12px 20px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .controls span { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
+  .controls button {
+    font-family: var(--font-sans); font-size: 13px; cursor: pointer;
+    padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text);
+  }
+  .controls button.active { background: var(--accent); color: var(--card); border-color: var(--accent); }
+  .controls .sep { width: 1px; height: 20px; background: var(--border); margin: 0 6px; }
+
+  main { max-width: 680px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  .tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-family: var(--font-display); font-size: 32px; font-weight: 600; margin: 0 0 12px; }
+  .tldr { font-size: 18px; line-height: 1.5; margin: 0 0 24px; }
+
+  .facts {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; margin-bottom: 32px;
+  }
+  .facts dt { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+  .facts dd { margin: 0; font-family: var(--font-mono); }
+  .facts dd.sound { font-family: var(--font-sans); }
+
+  section.body-section { margin-bottom: 24px; }
+  section.body-section h2 { font-family: var(--font-display); font-size: 19px; font-weight: 500; margin: 0 0 6px; }
+  section.body-section p { margin: 0; line-height: 1.6; opacity: .92; }
+
+  .misconception {
+    border: 1px solid var(--misc-border); background: var(--misc-bg);
+    border-radius: 8px; padding: 16px; margin-bottom: 24px;
+  }
+  .misconception h2 { color: var(--accent); font-family: var(--font-display); font-size: 19px; font-weight: 500; margin: 0 0 6px; }
+  .misconception p { margin: 0; line-height: 1.6; }
+
+  details {
+    border: 1px solid var(--border); background: var(--card); border-radius: 8px;
+    padding: 16px; margin-bottom: 24px;
+  }
+  summary { cursor: pointer; font-family: var(--font-display); font-size: 19px; font-weight: 500; }
+  details p { line-height: 1.6; margin: 12px 0 0; }
+  details ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.6; }
+
+  .connects { border-top: 1px solid var(--border); padding-top: 28px; margin-top: 36px; }
+  .connects h2 { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin: 0 0 16px; }
+
+  .rel-group { margin-bottom: 20px; }
+  .rel-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 8px; }
+  .rel-item { border-left: 2px solid var(--border); padding-left: 12px; margin-bottom: 12px; }
+  .rel-item a { color: var(--text); font-weight: 500; text-decoration: none; }
+  .rel-item a:hover { color: var(--accent); }
+  .rel-item p { margin: 2px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+  a.inline-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  a.inline-link:hover { color: var(--accent-hover); }
+
+  .swatches { display: flex; gap: 8px; margin: 24px 0; flex-wrap: wrap; }
+  .swatch { font-family: var(--font-mono); font-size: 10px; border-radius: 6px; padding: 24px 10px 6px; min-width: 76px; text-align: center; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+  <div class="controls">
+    <span>Palette</span>
+    <button data-set-palette="a" class="active">A · Manuscript</button>
+    <button data-set-palette="b">B · Sunburst</button>
+    <button data-set-palette="c">C · Slate &amp; Copper</button>
+    <div class="sep"></div>
+    <span>Mode</span>
+    <button data-set-mode="light" class="active">Light</button>
+    <button data-set-mode="dark">Dark</button>
+  </div>
+
+  <main>
+    <div class="tag">MODE · MODES</div>
+    <h1>Dorian Mode</h1>
+    <p class="tldr">A minor mode with a bright twist — natural minor with a raised 6th.</p>
+
+    <dl class="facts">
+      <div>
+        <dt>Formula</dt>
+        <dd>1 2 b3 4 5 6 b7</dd>
+      </div>
+      <div>
+        <dt>Spelling</dt>
+        <dd>D E F G A B C</dd>
+      </div>
+      <div>
+        <dt>Sound</dt>
+        <dd class="sound">Minor but hopeful — that natural 6th adds lift and groove.</dd>
+      </div>
+    </dl>
+
+    <section class="body-section">
+      <h2>Definition</h2>
+      <p>The mode built on the 2nd degree of the major scale, formula 1 2 b3 4 5 6 b7. D Dorian uses the notes of C major: D E F G A B C.</p>
+    </section>
+
+    <section class="body-section">
+      <h2>Why it matters</h2>
+      <p>It's the go-to "cool minor" sound in rock, funk and jazz — minor enough to be moody, but with a raised 6th that keeps it from sounding gloomy.</p>
+    </section>
+
+    <div class="misconception">
+      <h2>Common misconception</h2>
+      <p>Dorian isn't "play C major starting on D and you've done something clever." The magic only happens when D is the actual tonal center — over a D minor groove — so the ear hears that raised 6th.</p>
+    </div>
+
+    <details open>
+      <summary>On the guitar</summary>
+      <p>Over a static minor vamp (like Dm to G), favor the natural 6th to get the Dorian color instead of plain minor.</p>
+      <p style="margin-top:16px; font-family: var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color: var(--muted);">Heard in</p>
+      <ul>
+        <li>"So What" by Miles Davis (D Dorian)</li>
+        <li>"Oye Como Va" by Santana</li>
+      </ul>
+    </details>
+
+    <section class="connects">
+      <h2>How it connects</h2>
+
+      <div class="rel-group">
+        <div class="rel-label">Child of</div>
+        <div class="rel-item">
+          <a href="#" class="inline-link" style="text-decoration:none;">Major Scale</a>
+          <p>Dorian is the major scale played from its 2nd degree, so it borrows all seven of its notes.</p>
+        </div>
+      </div>
+
+      <div class="rel-group">
+        <div class="rel-label">Contrasts with</div>
+        <div class="rel-item">
+          <a href="#" class="inline-link" style="text-decoration:none;">Aeolian Mode</a>
+          <p>Dorian is natural minor (Aeolian) with a raised 6th, giving it a brighter, groovier minor sound.</p>
+        </div>
+      </div>
+
+      <div class="rel-group">
+        <div class="rel-label">Applies</div>
+        <div class="rel-item">
+          <a href="#" class="inline-link" style="text-decoration:none;">Minor Pentatonic Scale</a>
+          <p>The minor pentatonic sits entirely inside Dorian, so it's a safe, simplified scale to solo with over a Dorian groove.</p>
+        </div>
+      </div>
+    </section>
+
+    <p style="font-size:13px; color: var(--muted); margin-top: 32px;">
+      Read more about the <a href="#" class="inline-link">Major Scale</a> or jump to
+      <a href="#" class="inline-link">Connect</a> to trace a path between any two concepts.
+    </p>
+
+    <div class="swatches" id="swatches"></div>
+  </main>
+
+  <script>
+    const html = document.documentElement;
+    const swatchKeys = ['bg','card','text','muted','accent','accent-hover','border'];
+
+    function renderSwatches() {
+      const styles = getComputedStyle(html);
+      const el = document.getElementById('swatches');
+      el.innerHTML = '';
+      swatchKeys.forEach(k => {
+        const val = styles.getPropertyValue('--' + k).trim();
+        const div = document.createElement('div');
+        div.className = 'swatch';
+        div.style.background = val;
+        div.style.color = (k === 'bg' || k === 'card' || k === 'border') ? 'var(--text)' : (k === 'text' ? 'var(--bg)' : '#fff');
+        div.textContent = '--' + k;
+        el.appendChild(div);
+      });
+    }
+
+    document.querySelectorAll('[data-set-palette]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        html.dataset.palette = btn.dataset.setPalette;
+        document.querySelectorAll('[data-set-palette]').forEach(b => b.classList.toggle('active', b === btn));
+        renderSwatches();
+      });
+    });
+    document.querySelectorAll('[data-set-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        html.dataset.mode = btn.dataset.setMode;
+        document.querySelectorAll('[data-set-mode]').forEach(b => b.classList.toggle('active', b === btn));
+        renderSwatches();
+      });
+    });
+
+    renderSwatches();
+  </script>
+</body>
+</html>

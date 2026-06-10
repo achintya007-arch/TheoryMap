@@ -1,0 +1,242 @@
+[
+  {
+    "from": "major-scale",
+    "to": "ionian",
+    "type": "PARENT_OF",
+    "explanation": "Ionian is the major scale itself — the mode built on its 1st degree, so they share every note."
+  },
+  {
+    "from": "major-scale",
+    "to": "dorian",
+    "type": "PARENT_OF",
+    "explanation": "Dorian is the major scale played from its 2nd degree, so it borrows all seven of its notes."
+  },
+  {
+    "from": "major-scale",
+    "to": "phrygian",
+    "type": "PARENT_OF",
+    "explanation": "Phrygian is the major scale played from its 3rd degree."
+  },
+  {
+    "from": "major-scale",
+    "to": "lydian",
+    "type": "PARENT_OF",
+    "explanation": "Lydian is the major scale played from its 4th degree."
+  },
+  {
+    "from": "major-scale",
+    "to": "mixolydian",
+    "type": "PARENT_OF",
+    "explanation": "Mixolydian is the major scale played from its 5th degree."
+  },
+  {
+    "from": "major-scale",
+    "to": "aeolian",
+    "type": "PARENT_OF",
+    "explanation": "Aeolian is the major scale played from its 6th degree — which is also the natural minor."
+  },
+  {
+    "from": "major-scale",
+    "to": "locrian",
+    "type": "PARENT_OF",
+    "explanation": "Locrian is the major scale played from its 7th degree, the most unstable starting point."
+  },
+  {
+    "from": "aeolian",
+    "to": "natural-minor",
+    "type": "SOUNDS_LIKE",
+    "explanation": "Aeolian is identical to the natural minor scale — the two names describe the same seven notes."
+  },
+  {
+    "from": "natural-minor",
+    "to": "major-scale",
+    "type": "RELATIVE_TO",
+    "explanation": "A natural minor scale shares all seven of its notes with the major scale a minor third above it — its relative major."
+  },
+  {
+    "from": "minor-pentatonic",
+    "to": "major-pentatonic",
+    "type": "RELATIVE_TO",
+    "explanation": "The minor pentatonic shares all five of its notes with the major pentatonic a minor third above it; A minor pentatonic and C major pentatonic are the same notes."
+  },
+  {
+    "from": "minor-pentatonic",
+    "to": "natural-minor",
+    "type": "BUILT_FROM",
+    "explanation": "The minor pentatonic is the natural minor scale with its 2nd and 6th degrees removed, leaving five safe notes."
+  },
+  {
+    "from": "major-pentatonic",
+    "to": "major-scale",
+    "type": "BUILT_FROM",
+    "explanation": "The major pentatonic is the major scale with its 4th and 7th degrees removed."
+  },
+  {
+    "from": "blues-scale",
+    "to": "minor-pentatonic",
+    "type": "BUILT_FROM",
+    "explanation": "The blues scale is the minor pentatonic with one extra note added — the b5 'blue note'."
+  },
+  {
+    "from": "major-triad",
+    "to": "interval",
+    "type": "BUILT_FROM",
+    "explanation": "A major triad is built by stacking a major third (root to 3rd) then a minor third (3rd to 5th)."
+  },
+  {
+    "from": "minor-triad",
+    "to": "interval",
+    "type": "BUILT_FROM",
+    "explanation": "A minor triad is built by stacking a minor third then a major third — the reverse of a major triad."
+  },
+  {
+    "from": "dominant-seventh",
+    "to": "major-triad",
+    "type": "BUILT_FROM",
+    "explanation": "A dominant seventh is a major triad with a flatted 7th stacked on top."
+  },
+  {
+    "from": "power-chord",
+    "to": "interval",
+    "type": "BUILT_FROM",
+    "explanation": "A power chord is built from a single interval — a perfect fifth between the root and its 5th, with no third."
+  },
+  {
+    "from": "blue-note",
+    "to": "blues-scale",
+    "type": "APPEARS_IN",
+    "explanation": "The b5 blue note is the single chromatic pitch added to the minor pentatonic to form the blues scale."
+  },
+  {
+    "from": "relative-minor",
+    "to": "circle-of-fifths",
+    "type": "APPEARS_IN",
+    "explanation": "The inner ring of the circle of fifths pairs each major key with its relative minor."
+  },
+  {
+    "from": "major-triad",
+    "to": "major-scale",
+    "type": "APPEARS_IN",
+    "explanation": "A major triad is just the 1st, 3rd and 5th degrees of the major scale stacked together."
+  },
+  {
+    "from": "minor-triad",
+    "to": "natural-minor",
+    "type": "APPEARS_IN",
+    "explanation": "A minor triad is the 1st, b3rd and 5th degrees of the natural minor scale."
+  },
+  {
+    "from": "major-scale",
+    "to": "circle-of-fifths",
+    "type": "ORGANIZED_BY",
+    "explanation": "The circle of fifths arranges the twelve major scales so neighbours differ by exactly one sharp or flat."
+  },
+  {
+    "from": "major-triad",
+    "to": "caged-system",
+    "type": "ORGANIZED_BY",
+    "explanation": "CAGED takes the five open major-chord shapes and makes them movable to cover the whole neck."
+  },
+  {
+    "from": "minor-pentatonic",
+    "to": "caged-system",
+    "type": "ORGANIZED_BY",
+    "explanation": "The five minor-pentatonic box patterns line up with the five CAGED shapes, linking scale to chord on the fretboard."
+  },
+  {
+    "from": "major-triad",
+    "to": "minor-triad",
+    "type": "CONTRASTS_WITH",
+    "explanation": "Lowering a major triad's 3rd by one half step turns its bright sound into the darker minor triad."
+  },
+  {
+    "from": "power-chord",
+    "to": "major-triad",
+    "type": "CONTRASTS_WITH",
+    "explanation": "A power chord drops the third entirely, so unlike a major triad it sounds neither happy nor sad — ideal under distortion."
+  },
+  {
+    "from": "dorian",
+    "to": "aeolian",
+    "type": "CONTRASTS_WITH",
+    "explanation": "Dorian is natural minor (Aeolian) with a raised 6th, giving it a brighter, groovier minor sound."
+  },
+  {
+    "from": "mixolydian",
+    "to": "ionian",
+    "type": "CONTRASTS_WITH",
+    "explanation": "Mixolydian is the major scale (Ionian) with a flatted 7th, giving it a bluesy, dominant edge."
+  },
+  {
+    "from": "lydian",
+    "to": "ionian",
+    "type": "CONTRASTS_WITH",
+    "explanation": "Lydian is the major scale (Ionian) with a raised 4th, giving it a dreamy, floating quality."
+  },
+  {
+    "from": "phrygian",
+    "to": "aeolian",
+    "type": "CONTRASTS_WITH",
+    "explanation": "Phrygian is natural minor (Aeolian) with a flatted 2nd, adding a dark, Spanish/metal colour."
+  },
+  {
+    "from": "locrian",
+    "to": "aeolian",
+    "type": "CONTRASTS_WITH",
+    "explanation": "Locrian flattens both the 2nd and the 5th of natural minor (Aeolian), making it the most unstable mode."
+  },
+  {
+    "from": "mixolydian",
+    "to": "dominant-seventh",
+    "type": "APPLIED_IN",
+    "explanation": "Mixolydian contains exactly the notes of a dominant seventh chord, making it the go-to scale to solo over a dom7."
+  },
+  {
+    "from": "minor-pentatonic",
+    "to": "bending",
+    "type": "APPLIED_IN",
+    "explanation": "Most blues and rock bends happen inside the minor pentatonic box — bending the 4th up to the 5th, or the b7 up to the root."
+  },
+  {
+    "from": "blue-note",
+    "to": "bending",
+    "type": "APPLIED_IN",
+    "explanation": "Guitarists usually reach the b5 blue note by bending or sliding into it rather than fretting it cleanly."
+  },
+  {
+    "from": "major-pentatonic",
+    "to": "bending",
+    "type": "APPLIED_IN",
+    "explanation": "Country and rock licks in the major pentatonic lean on bending the 2nd up toward the 3rd for that twangy lift."
+  },
+  {
+    "from": "minor-pentatonic",
+    "to": "dorian",
+    "type": "APPLIED_IN",
+    "explanation": "The minor pentatonic sits entirely inside Dorian, so it's a safe, simplified scale to solo with over a Dorian groove."
+  },
+  {
+    "from": "major-pentatonic",
+    "to": "minor-pentatonic",
+    "type": "SUBSTITUTES_FOR",
+    "explanation": "Over a blues, players freely swap the major pentatonic in for the minor pentatonic to brighten a lick."
+  },
+  {
+    "from": "dominant-seventh",
+    "to": "major-triad",
+    "type": "SUBSTITUTES_FOR",
+    "explanation": "In blues and rock a dominant seventh routinely stands in for a plain major chord to add grit."
+  },
+  {
+    "from": "interval",
+    "to": "major-scale",
+    "type": "PREREQUISITE_OF",
+    "explanation": "A scale is defined as a pattern of intervals, so you have to hear intervals before a scale makes sense."
+  },
+  {
+    "from": "interval",
+    "to": "relative-minor",
+    "type": "PREREQUISITE_OF",
+    "explanation": "The relative minor sits a specific interval — a minor third — below its major, so intervals come first."
+  }
+]

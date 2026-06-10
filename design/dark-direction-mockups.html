@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TheoryMap — Dark Direction Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #15110D;
+    --card: #211A14;
+    --card-hover: #2A2118;
+    --text: #E8E0D2;
+    --muted: #A89A87;
+    --accent: #C47A2C;
+    --accent-hover: #E0954A;
+    --border: #3B2F25;
+    --misc-bg: rgba(196,122,44,0.08);
+    --misc-border: rgba(196,122,44,0.35);
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, rgba(196,122,44,0.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  /* ---- Tab nav for this mockup file only ---- */
+  .mockup-tabs {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; gap: 8px;
+    padding: 12px 20px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .mockup-tabs button {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+    cursor: pointer; padding: 8px 14px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+  }
+  .mockup-tabs button.active { background: var(--accent); color: #1A1109; border-color: var(--accent); font-weight: 600; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .shell { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  /* ---- Site header (shared, app/layout.tsx) ---- */
+  .site-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 40px;
+  }
+  .site-header .logo {
+    font-family: var(--font-display); font-size: 20px; font-weight: 600;
+    color: var(--text); text-decoration: none;
+  }
+  .site-header nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+  .site-header nav a:hover { color: var(--accent-hover); }
+
+  /* ---- Common ---- */
+  .tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-family: var(--font-display); font-size: 32px; font-weight: 600; margin: 0 0 12px; color: var(--text); }
+  a.inline-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  a.inline-link:hover { color: var(--accent-hover); }
+
+  /* ============ HOMEPAGE ============ */
+  .home h1 { line-height: 1.25; }
+  .lede { font-size: 16px; color: var(--muted); line-height: 1.6; max-width: 50ch; margin: 0 0 28px; }
+
+  .search-input {
+    width: 100%; padding: 14px 16px; font-size: 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); outline: none;
+  }
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus { border-color: var(--accent); }
+
+  .search-results {
+    margin-top: 8px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--card); overflow: hidden;
+  }
+  .search-results .result { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .search-results .result:last-child { border-bottom: none; }
+  .search-results .result:hover { background: var(--card-hover); }
+  .result .title { font-weight: 500; color: var(--text); }
+  .result .type { margin-left: 8px; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .result .desc { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+
+  .section-label {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin: 40px 0 14px;
+  }
+  .core-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .core-card {
+    display: block; padding: 16px; border-radius: 8px;
+    background: var(--card); border: 1px solid var(--border); text-decoration: none;
+    transition: border-color .12s, background .12s;
+  }
+  .core-card:hover { border-color: var(--accent); background: var(--card-hover); }
+  .core-card .ctitle { font-family: var(--font-display); font-size: 17px; font-weight: 500; color: var(--text); }
+  .core-card .ctype { margin-left: 8px; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .core-card .cdesc { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* ============ CONCEPT PAGE ============ */
+  .tldr { font-size: 18px; line-height: 1.5; margin: 0 0 24px; color: var(--text); }
+  .facts {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; margin-bottom: 32px;
+  }
+  .facts dt { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+  .facts dd { margin: 0; font-family: var(--font-mono); color: var(--text); }
+  .facts dd.sound { font-family: var(--font-sans); }
+
+  section.body-section { margin-bottom: 24px; }
+  section.body-section h2 { font-family: var(--font-display); font-size: 19px; font-weight: 500; margin: 0 0 6px; color: var(--text); }
+  section.body-section p { margin: 0; line-height: 1.6; color: var(--text); opacity: .92; }
+
+  .misconception {
+    border: 1px solid var(--misc-border); background: var(--misc-bg);
+    border-radius: 8px; padding: 16px; margin-bottom: 24px;
+  }
+  .misconception h2 { color: var(--accent); font-family: var(--font-display); font-size: 19px; font-weight: 500; margin: 0 0 6px; }
+  .misconception p { margin: 0; line-height: 1.6; color: var(--text); }
+
+  details {
+    border: 1px solid var(--border); background: var(--card); border-radius: 8px;
+    padding: 16px; margin-bottom: 24px;
+  }
+  summary { cursor: pointer; font-family: var(--font-display); font-size: 19px; font-weight: 500; color: var(--text); }
+  details p { line-height: 1.6; margin: 12px 0 0; color: var(--text); }
+  details ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.6; color: var(--text); }
+  .heard-in-label { margin-top:16px; font-family: var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color: var(--muted); }
+
+  .connects { border-top: 1px solid var(--border); padding-top: 28px; margin-top: 36px; }
+  .connects h2 { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin: 0 0 16px; color: var(--text); }
+
+  .rel-group { margin-bottom: 20px; }
+  .rel-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 8px; }
+  .rel-item { border-left: 2px solid var(--border); padding-left: 12px; margin-bottom: 12px; }
+  .rel-item a { color: var(--text); font-weight: 500; text-decoration: none; }
+  .rel-item a:hover { color: var(--accent); }
+  .rel-item p { margin: 2px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+  .aliases { font-size: 13px; color: var(--muted); margin-top: 32px; }
+
+  /* ============ CONNECT PAGE ============ */
+  .connect-lede { color: var(--muted); margin: 12px 0 28px; line-height: 1.6; }
+  .connect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+  .field-label { display: block; margin-bottom: 6px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .field-select {
+    width: 100%; padding: 10px 12px; border-radius: 8px;
+    background: var(--card); border: 1px solid var(--border); color: var(--text); font-size: 14px;
+  }
+  .field-select:focus { border-color: var(--accent); outline: none; }
+
+  .path-list { list-style: none; margin: 0; padding: 0; }
+  .path-start { font-family: var(--font-display); font-size: 19px; font-weight: 500; color: var(--text); margin-bottom: 16px; }
+  .path-hop { border-left: 2px solid rgba(196,122,44,0.4); padding-left: 16px; margin-bottom: 24px; }
+  .path-hop .hop-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  .path-hop p { margin: 4px 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .path-hop a { font-family: var(--font-display); font-size: 19px; font-weight: 500; color: var(--text); text-decoration: none; display: inline-block; margin-top: 4px; }
+  .path-hop a:hover { color: var(--accent); }
+
+  /* ---- Footer ---- */
+  .site-footer { margin-top: 64px; border-top: 1px solid var(--border); padding-top: 24px; font-size: 12px; color: var(--muted); }
+
+  .swatches { display: flex; gap: 8px; margin: 32px 0 0; flex-wrap: wrap; }
+  .swatch { font-family: var(--font-mono); font-size: 10px; border-radius: 6px; padding: 28px 10px 6px; min-width: 76px; text-align: center; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+  <div class="mockup-tabs">
+    <button data-page="home" class="active">1 · Homepage</button>
+    <button data-page="concept">2 · Concept page</button>
+    <button data-page="connect">3 · Connect page</button>
+  </div>
+
+  <!-- ============ 1. HOMEPAGE ============ -->
+  <div class="page active" id="page-home">
+    <div class="shell">
+      <header class="site-header">
+        <a class="logo" href="#">TheoryMap</a>
+        <nav><a href="#">Connect</a></nav>
+      </header>
+
+      <div class="home">
+        <h1>Understand a concept — and where it sits in the whole system.</h1>
+        <p class="lede">A connected reference for guitar music theory. Open one concept and see what it is, what it's made of, and how it links to everything else.</p>
+
+        <input class="search-input" type="search" value="blues" readonly />
+        <div class="search-results">
+          <div class="result">
+            <span class="title">Blues Scale</span><span class="type">scale</span>
+            <span class="desc">The minor pentatonic plus one extra note — the b5 "blue note" that gives the blues its growl.</span>
+          </div>
+          <div class="result">
+            <span class="title">Blue Note</span><span class="type">concept</span>
+            <span class="desc">A flattened, often bent pitch — most famously the b5 — that gives the blues its crying sound.</span>
+          </div>
+          <div class="result">
+            <span class="title">Minor Pentatonic Scale</span><span class="type">scale</span>
+            <span class="desc">The five-note scale at the heart of nearly every rock and blues guitar solo.</span>
+          </div>
+        </div>
+
+        <div class="section-label">Core concepts</div>
+        <div class="core-grid">
+          <a class="core-card" href="#">
+            <span class="ctitle">Major Scale</span><span class="ctype">scale</span>
+            <span class="cdesc">The seven-note 'do-re-mi' scale that almost all Western music measures itself against.</span>
+          </a>
+          <a class="core-card" href="#">
+            <span class="ctitle">Natural Minor Scale</span><span class="ctype">scale</span>
+            <span class="cdesc">The basic minor scale — the major scale's darker sibling, sharing its notes but centered a minor third lower.</span>
+          </a>
+          <a class="core-card" href="#">
+            <span class="ctitle">Minor Pentatonic Scale</span><span class="ctype">scale</span>
+            <span class="cdesc">The five-note scale at the heart of nearly every rock and blues guitar solo.</span>
+          </a>
+          <a class="core-card" href="#">
+            <span class="ctitle">Dorian Mode</span><span class="ctype">mode</span>
+            <span class="cdesc">A minor mode with a bright twist — natural minor with a raised 6th.</span>
+          </a>
+          <a class="core-card" href="#">
+            <span class="ctitle">Circle of Fifths</span><span class="ctype">system</span>
+            <span class="cdesc">A wheel of the twelve keys arranged by fifths — a map of how keys relate.</span>
+          </a>
+          <a class="core-card" href="#">
+            <span class="ctitle">Dominant Seventh Chord</span><span class="ctype">chord</span>
+            <span class="cdesc">A major triad with a flat 7th added — the engine of the blues and the chord that wants to resolve.</span>
+          </a>
+        </div>
+
+        <footer class="site-footer">A connected reference for guitar music theory.</footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 2. CONCEPT PAGE ============ -->
+  <div class="page" id="page-concept">
+    <div class="shell">
+      <header class="site-header">
+        <a class="logo" href="#">TheoryMap</a>
+        <nav><a href="#">Connect</a></nav>
+      </header>
+
+      <div class="tag">MODE · MODES</div>
+      <h1>Dorian Mode</h1>
+      <p class="tldr">A minor mode with a bright twist — natural minor with a raised 6th.</p>
+
+      <dl class="facts">
+        <div><dt>Formula</dt><dd>1 2 b3 4 5 6 b7</dd></div>
+        <div><dt>Spelling</dt><dd>D E F G A B C</dd></div>
+        <div><dt>Sound</dt><dd class="sound">Minor but hopeful — that natural 6th adds lift and groove.</dd></div>
+      </dl>
+
+      <section class="body-section">
+        <h2>Definition</h2>
+        <p>The mode built on the 2nd degree of the major scale, formula 1 2 b3 4 5 6 b7. D Dorian uses the notes of C major: D E F G A B C.</p>
+      </section>
+
+      <section class="body-section">
+        <h2>Why it matters</h2>
+        <p>It's the go-to "cool minor" sound in rock, funk and jazz — minor enough to be moody, but with a raised 6th that keeps it from sounding gloomy.</p>
+      </section>
+
+      <div class="misconception">
+        <h2>Common misconception</h2>
+        <p>Dorian isn't "play C major starting on D and you've done something clever." The magic only happens when D is the actual tonal center — over a D minor groove — so the ear hears that raised 6th.</p>
+      </div>
+
+      <details open>
+        <summary>On the guitar</summary>
+        <p>Over a static minor vamp (like Dm to G), favor the natural 6th to get the Dorian color instead of plain minor.</p>
+        <p class="heard-in-label">Heard in</p>
+        <ul>
+          <li>"So What" by Miles Davis (D Dorian)</li>
+          <li>"Oye Como Va" by Santana</li>
+        </ul>
+      </details>
+
+      <section class="connects">
+        <h2>How it connects</h2>
+
+        <div class="rel-group">
+          <div class="rel-label">Child of</div>
+          <div class="rel-item">
+            <a href="#">Major Scale</a>
+            <p>Dorian is the major scale played from its 2nd degree, so it borrows all seven of its notes.</p>
+          </div>
+        </div>
+
+        <div class="rel-group">
+          <div class="rel-label">Contrasts with</div>
+          <div class="rel-item">
+            <a href="#">Aeolian Mode</a>
+            <p>Dorian is natural minor (Aeolian) with a raised 6th, giving it a brighter, groovier minor sound.</p>
+          </div>
+        </div>
+
+        <div class="rel-group">
+          <div class="rel-label">Applies</div>
+          <div class="rel-item">
+            <a href="#">Minor Pentatonic Scale</a>
+            <p>The minor pentatonic sits entirely inside Dorian, so it's a safe, simplified scale to solo with over a Dorian groove.</p>
+          </div>
+        </div>
+      </section>
+
+      <p class="aliases">Also known as: —</p>
+      <footer class="site-footer">A connected reference for guitar music theory.</footer>
+    </div>
+  </div>
+
+  <!-- ============ 3. CONNECT PAGE ============ -->
+  <div class="page" id="page-connect">
+    <div class="shell">
+      <header class="site-header">
+        <a class="logo" href="#">TheoryMap</a>
+        <nav><a href="#">Connect</a></nav>
+      </header>
+
+      <h1>Connect two concepts</h1>
+      <p class="connect-lede">Pick two ideas and see the shortest explained chain between them.</p>
+
+      <div class="connect-grid">
+        <div>
+          <span class="field-label">From</span>
+          <select class="field-select"><option>Power Chord</option></select>
+        </div>
+        <div>
+          <span class="field-label">To</span>
+          <select class="field-select"><option>CAGED System</option></select>
+        </div>
+      </div>
+
+      <ol class="path-list">
+        <li class="path-start">Power Chord</li>
+        <li class="path-hop">
+          <div class="hop-label">Contrasts with ↓</div>
+          <p>A power chord drops the third entirely, so unlike a major triad it sounds neither happy nor sad — ideal under distortion.</p>
+          <a href="#">Major Triad</a>
+        </li>
+        <li class="path-hop">
+          <div class="hop-label">Organized by ↓</div>
+          <p>CAGED takes the five open major-chord shapes and makes them movable to cover the whole neck.</p>
+          <a href="#">CAGED System</a>
+        </li>
+      </ol>
+
+      <footer class="site-footer">A connected reference for guitar music theory.</footer>
+    </div>
+  </div>
+
+  <div class="shell" style="padding-top:0;">
+    <div class="swatches" id="swatches"></div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.mockup-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mockup-tabs button').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + btn.dataset.page).classList.add('active');
+      });
+    });
+
+    const tokens = ['bg','card','card-hover','text','muted','accent','accent-hover','border'];
+    const styles = getComputedStyle(document.documentElement);
+    const el = document.getElementById('swatches');
+    tokens.forEach(k => {
+      const val = styles.getPropertyValue('--' + k).trim();
+      const div = document.createElement('div');
+      div.className = 'swatch';
+      div.style.background = val;
+      div.style.color = (k === 'text') ? 'var(--bg)' : '#fff';
+      div.textContent = '--' + k;
+      el.appendChild(div);
+    });
+  </script>
+</body>
+</html>

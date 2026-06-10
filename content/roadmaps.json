@@ -1,0 +1,45 @@
+[
+  {
+    "slug": "music-theory-foundations",
+    "title": "Music Theory Foundations",
+    "description": "The core vocabulary — intervals, the major scale, and how minor keys and chords grow out of it.",
+    "steps": [
+      "interval",
+      "major-scale",
+      "natural-minor",
+      "relative-minor",
+      "major-triad",
+      "minor-triad",
+      "circle-of-fifths"
+    ]
+  },
+  {
+    "slug": "rock-blues-soloing",
+    "title": "Rock & Blues Soloing",
+    "description": "From the one scale every rock guitarist leans on, to the techniques and modes that make it sing.",
+    "steps": [
+      "minor-pentatonic",
+      "blues-scale",
+      "blue-note",
+      "bending",
+      "major-pentatonic",
+      "caged-system",
+      "dorian",
+      "mixolydian"
+    ]
+  },
+  {
+    "slug": "songwriting-foundations",
+    "title": "Songwriting Foundations",
+    "description": "The chords and key relationships behind most rock and blues songs.",
+    "steps": [
+      "major-scale",
+      "major-triad",
+      "minor-triad",
+      "power-chord",
+      "dominant-seventh",
+      "relative-minor",
+      "circle-of-fifths"
+    ]
+  }
+]
