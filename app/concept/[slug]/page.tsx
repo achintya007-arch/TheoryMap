@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import {
-  getAllNodes,
+  getGatedRelationships,
   getLearningPosition,
   getNode,
   getRelationshipGroups,
 } from "@/lib/data";
+import { AUTH_COOKIE, verifyToken } from "@/lib/auth";
 import RelationshipGroups from "@/components/RelationshipGroups";
+import GatedRelationships from "@/components/GatedRelationships";
 import LearningPosition from "@/components/LearningPosition";
 
-// Statically generate one page per node (SSG). A broken edge reference or type
-// error surfaces here at build time (see CLAUDE.md §10).
-export function generateStaticParams() {
-  return getAllNodes().map((n) => ({ slug: n.slug }));
-}
+// Rendered per-request: the page reads the auth cookie to gate relationship
+// depth, so it must not be statically cached (otherwise the free/locked version
+// would be frozen at build time for everyone, including members). We
+// intentionally omit generateStaticParams — it would force the listed slugs to
+// prerender as static, defeating the cookie gating. Invalid slugs 404 below.
+export const dynamic = "force-dynamic";
 
 // params is a Promise in Next 15.
 export async function generateMetadata({
@@ -36,7 +40,13 @@ export default async function ConceptPage({
   const node = getNode(slug);
   if (!node) notFound();
 
+  // Gating: members see the full relationship map; everyone else sees a teaser
+  // plus a locked block (see ARCHITECTURE-V2 §9).
+  const cookieStore = await cookies();
+  const isMember = verifyToken(cookieStore.get(AUTH_COOKIE)?.value) !== null;
+
   const groups = getRelationshipGroups(slug);
+  const gated = getGatedRelationships(slug);
   const learningPosition = getLearningPosition(slug);
   const hasFacts = node.formula || node.spelling || node.soundCharacter;
   const hasGuitar =
@@ -135,7 +145,11 @@ export default async function ConceptPage({
         <h2 className="mb-4 font-display text-xl font-semibold text-ink">
           How it connects
         </h2>
-        <RelationshipGroups groups={groups} />
+        {isMember ? (
+          <RelationshipGroups groups={groups} />
+        ) : (
+          <GatedRelationships teaser={gated.teaser} locked={gated.locked} />
+        )}
       </section>
 
       {node.aliases && node.aliases.length > 0 && (

@@ -68,6 +68,69 @@ export function getRelationshipGroups(slug: string): RelationshipGroup[] {
   return Array.from(groups.values());
 }
 
+// ---- Relationship gating (teaser vs. locked) ----
+
+// A single relationship flattened out of its group, carrying its display label.
+export interface FlatRelationship {
+  type: RelType;
+  direction: RelDirection;
+  label: string;
+  node: ConceptNode;
+  explanation: string;
+}
+
+// Flattens every relationship group for a concept into one ordered list.
+export function getFlatRelationships(slug: string): FlatRelationship[] {
+  const flat: FlatRelationship[] = [];
+  for (const group of getRelationshipGroups(slug)) {
+    for (const item of group.items) {
+      flat.push({
+        type: group.type,
+        direction: group.direction,
+        label: group.label,
+        node: item.node,
+        explanation: item.explanation,
+      });
+    }
+  }
+  return flat;
+}
+
+// Priority for which relationships show free (lower = shown first). Mirrors
+// ARCHITECTURE-V2 §9: the key PARENT/BUILT_FROM edge, the CONTRASTS_WITH
+// (misconception-prevention) edge, then one APPLIED_IN ("so what") edge.
+function teaserPriority(rel: FlatRelationship): number {
+  if (rel.type === "PARENT_OF" && rel.direction === "inverse") return 0; // its parent
+  if (rel.type === "BUILT_FROM" && rel.direction === "forward") return 1; // built from
+  if (rel.type === "CONTRASTS_WITH") return 2;
+  if (rel.type === "APPLIED_IN" && rel.direction === "forward") return 3;
+  return 99;
+}
+
+export interface GatedRelationships {
+  teaser: FlatRelationship[];
+  locked: FlatRelationship[];
+}
+
+// Splits a concept's relationships into the free teaser set (highest-value,
+// capped at `max`) and the locked remainder shown behind the paywall.
+export function getGatedRelationships(slug: string, max = 3): GatedRelationships {
+  const flat = getFlatRelationships(slug);
+  const order = flat
+    .map((rel, index) => ({ rel, index }))
+    .sort((a, b) => {
+      const pa = teaserPriority(a.rel);
+      const pb = teaserPriority(b.rel);
+      if (pa !== pb) return pa - pb;
+      return a.index - b.index; // stable: preserve original order within a tier
+    });
+
+  const teaserIndices = new Set(order.slice(0, max).map((o) => o.index));
+  const teaser = flat.filter((_, i) => teaserIndices.has(i));
+  const locked = flat.filter((_, i) => !teaserIndices.has(i));
+  return { teaser, locked };
+}
+
 // ---- Learning Position ("Before this" / "After this") ----
 
 export interface LearningPosition {

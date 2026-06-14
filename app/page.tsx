@@ -4,7 +4,7 @@ import { getAllNodes, getCoreNodes } from "@/lib/data";
 
 // Placeholder checkout link for the founding-member offer — swap this for the
 // real Gumroad (or other) product URL when ready.
-const FOUNDING_MEMBER_URL = "https://gumroad.com";
+const FOUNDING_MEMBER_URL = "https://theorymap.gumroad.com/l/theorymap-founding";
 
 const PROBLEM_STEPS = [
   "Learn Dorian",

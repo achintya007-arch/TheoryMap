@@ -53,8 +53,9 @@ Three surfaces, no backend:
 - **`/connect`** — pick two concepts; shows the direct relationship, or the
   shortest **explained** chain between them (BFS over the edge graph).
 
-Content: ~20 nodes / ~40 edges in `content/`. No auth, payments, database, AI,
-analytics, or accounts. This is intentional — see §12.
+Content: ~20 nodes / ~40 edges in `content/`. No AI or analytics. A monetization
+layer (Razorpay payments, Supabase member store, token-in-cookie access gating)
+was added in v2 — see `docs/ARCHITECTURE-V2.md` and §12.
 
 ## 6. Node architecture
 
@@ -142,22 +143,33 @@ The eleven types: `BUILT_FROM`, `PARENT_OF`, `INSTANCE_OF`, `APPEARS_IN`,
 - **Dynamic route `params` are Promises in Next 15** — always
   `const { slug } = await params;`. Same for `generateMetadata`.
 - **Server components by default.** Add `"use client"` only for genuinely
-  interactive pieces (search, the connect form). Concept pages stay server/SSG.
+  interactive pieces (search, the connect form). Concept pages are server
+  components but rendered per-request (force-dynamic) so they can gate on the
+  `tm_access` cookie.
 - Pure helpers in `lib/` must stay framework-agnostic (no `server-only`) so the
-  client `/connect` page can import `findPath`.
+  client `/connect` UI can import `findPath`.
 - Use the Tailwind color tokens, not raw hex, in components.
 
 **File map:**
 ```
 content/nodes.json        all concepts (edit to add content)
 content/edges.json        all relationships (edit to add content)
-lib/types.ts              ConceptNode, Edge, RelType
+content/roadmaps.json     curated learning-path sequences
+lib/types.ts              ConceptNode, Edge, RelType, Roadmap
 lib/relationships.ts      REL_CONFIG labels + edgePhrase()
-lib/data.ts               getNode / getRelationshipGroups / findPath (BFS)
-app/page.tsx              homepage (server) + SearchBar (client)
-app/concept/[slug]/page.tsx   concept page (SSG, async params)
-app/connect/page.tsx      connect two concepts (client)
-components/               SearchBar, RelationshipGroups
+lib/data.ts               getNode / getRelationshipGroups / findPath / getGatedRelationships
+lib/auth.ts               JWT generate/verify + tm_access cookie helpers
+lib/supabase.ts           lazy Supabase admin/anon clients
+app/page.tsx              homepage / sales landing (server) + SearchBar (client)
+app/concept/[slug]/page.tsx   concept page (server, force-dynamic, gated)
+app/connect/page.tsx      auth gate (server) -> ConnectClient.tsx (client)
+app/roadmaps/page.tsx     roadmaps (server, gated)
+app/founding/page.tsx     sales page + Razorpay tiers
+app/success/page.tsx      post-payment confirmation
+app/api/verify-payment/   Razorpay webhook (records member, mints token)
+app/api/activate/         token activation link -> sets cookie -> /success
+components/               SearchBar, RelationshipGroups, GatedRelationships, ...
+.env.example              required env vars (Razorpay / Supabase / JWT)
 ```
 
 **Commands:** `npm run dev` · `npm run build` · `npm start` · `npm run lint`
@@ -166,8 +178,10 @@ components/               SearchBar, RelationshipGroups
 1. Add a `ConceptNode` to `content/nodes.json` (match `lib/types.ts`).
 2. Add edges to `content/edges.json` — pick specific types, write a one-sentence
    `explanation` for each, reference existing slugs only (no dangling edges).
-3. Verify the theory is correct. Run `npm run build` (it SSGs every node and
-   will surface broken references / type errors).
+3. Verify the theory is correct. Run `npm run build` (it surfaces broken
+   references / type errors). Note: concept pages are now rendered per-request
+   (`dynamic = "force-dynamic"`) so they can read the `tm_access` cookie for
+   gating — they are no longer statically generated.
 
 ## 11. Current roadmap
 
@@ -189,9 +203,16 @@ components/               SearchBar, RelationshipGroups
 
 ## 12. What NOT to build yet
 
-Hard stops for Phase 1 / 1.5. Do not add these without an explicit decision:
-- Authentication, user accounts, payments.
-- A database or graph DB (JSON-in-repo is correct at this scale).
+**Built in v2 (see `docs/ARCHITECTURE-V2.md`)** — payments (Razorpay), a member
+store (Supabase `members` table), and access gating via a signed token in an
+HttpOnly cookie (`tm_access`). This is a deliberate exception to the original
+"no auth/payments/DB" stop; it is **feature-depth gating** (concept pages stay
+free to read; the full relationship map, `/connect`, and `/roadmaps` are paid).
+No full login/accounts system — token-in-cookie only until 50+ members.
+
+Hard stops that still hold. Do not add these without an explicit decision:
+- A full login/logout/account system, member dashboard, or recurring billing.
+- A graph DB (Neo4j etc.) — Supabase + JSON-in-repo is correct at this scale.
 - An AI chatbot / tutor. (We are *not* a generic AI tutor; a chat box is instantly
   commoditized.)
 - Analytics SDKs, gamification, streaks, XP — these push toward an engagement
