@@ -79,9 +79,14 @@ export async function sendWelcomeEmail(to: string, token: string): Promise<boole
         <a href="https://theorymap.vercel.app">theorymap.vercel.app</a></p>
     </div>`;
 
+  // Send to the buyer, and copy the founder (so they get the activation link
+  // too — useful for manual follow-up / records). De-duped if they match.
+  const founder = process.env.FOUNDER_EMAIL;
+  const recipients = founder && founder !== to ? [to, founder] : [to];
+
   const { error } = await resend.emails.send({
     from: FROM,
-    to,
+    to: recipients,
     subject: WELCOME_SUBJECT,
     text,
     html,
