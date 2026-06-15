@@ -9,14 +9,14 @@ const TIERS = [
   {
     value: "299",
     price: "₹299",
-    href: "https://rzp.io/rzp/1n26uN8e",
+    href: "https://rzp.io/rzp/I3cihx1p",
     highlight: false,
     benefits: ["Full access, lifetime", "Your name on the site", "Locked-in lowest price"],
   },
   {
     value: "499",
     price: "₹499",
-    href: "https://rzp.io/rzp/NN1duBs",
+    href: "https://rzp.io/rzp/j4LLoNZd",
     highlight: true,
     benefits: [
       "Everything in ₹299",
@@ -27,7 +27,7 @@ const TIERS = [
   {
     value: "999",
     price: "₹999",
-    href: "https://rzp.io/rzp/WgIxQ9Le",
+    href: "https://rzp.io/rzp/WnnH1DNA",
     highlight: false,
     benefits: [
       "Everything in ₹499",
