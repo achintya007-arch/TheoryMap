@@ -1,46 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import FoundingCheckout from "./FoundingCheckout";
 
 export const metadata: Metadata = {
   title: "Become a Founding Member — TheoryMap",
   description:
     "Unlock the full relationship map, the connect tool, and every roadmap. Lifetime founding-member access.",
 };
-
-// Razorpay payment links (live). The /founding page is the source of truth for
-// pricing — keep Gumroad copy in sync (see ARCHITECTURE-V2 §13.5).
-const TIERS = [
-  {
-    price: "₹299",
-    name: "Founding Member",
-    href: "https://rzp.io/rzp/oPdWlu3o",
-    highlight: false,
-    benefits: ["Full access, lifetime", "Your name on the site", "Locked-in lowest price"],
-  },
-  {
-    price: "₹499",
-    name: "Founding Member",
-    href: "https://rzp.io/rzp/BpklYnyf",
-    highlight: true,
-    benefits: [
-      "Everything in ₹299",
-      "3 concept requests",
-      "1 theory clarity call with the founder",
-    ],
-  },
-  {
-    price: "₹999",
-    name: "Founding Member",
-    href: "https://rzp.io/rzp/XzYiAK8d",
-    highlight: false,
-    benefits: [
-      "Everything in ₹499",
-      "Unlimited concept requests",
-      "3 clarity calls + direct WhatsApp access",
-      "Only 5 slots",
-    ],
-  },
-];
 
 // International buyers (USD) — see homepage / ARCHITECTURE-V2 §4.
 const GUMROAD_URL = "https://theorymap.gumroad.com/l/theorymap-founding";
@@ -128,49 +94,7 @@ export default function FoundingPage() {
           One payment, lifetime access. Founding prices are the lowest TheoryMap
           will ever be.
         </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {TIERS.map((tier) => (
-            <div
-              key={tier.price}
-              className={`flex flex-col rounded-md border p-5 ${
-                tier.highlight
-                  ? "border-accent bg-accent/[0.08]"
-                  : "border-line bg-card"
-              }`}
-            >
-              {tier.highlight && (
-                <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-accent">
-                  ★ Best value
-                </div>
-              )}
-              <div className="font-display text-3xl font-semibold text-ink">
-                {tier.price}
-              </div>
-              <div className="mt-1 font-mono text-xs uppercase tracking-wide text-muted">
-                {tier.name}
-              </div>
-              <ul className="mt-4 flex-1 space-y-2 text-sm text-ink/90">
-                {tier.benefits.map((b) => (
-                  <li key={b}>· {b}</li>
-                ))}
-              </ul>
-              <a
-                href={tier.href}
-                className={`mt-5 inline-block rounded-md px-4 py-3 text-center font-medium no-underline transition-colors ${
-                  tier.highlight
-                    ? "bg-accent text-paper hover:bg-accent-hover"
-                    : "border border-accent text-accent hover:bg-accent/10"
-                }`}
-              >
-                Pay {tier.price}
-              </a>
-            </div>
-          ))}
-        </div>
-        <p className="mt-4 text-xs text-muted">
-          Payments are processed securely by Razorpay — UPI, cards, and net
-          banking supported.
-        </p>
+        <FoundingCheckout />
       </section>
 
       {/* FAQ */}

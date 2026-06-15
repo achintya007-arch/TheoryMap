@@ -1,53 +1,159 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "You're in — TheoryMap",
-  description: "Welcome to TheoryMap founding membership.",
-};
+type Status = "activating" | "done" | "error" | "no-email";
+
+const TIERS = ["299", "499", "999"];
 
 export default function SuccessPage() {
+  const [status, setStatus] = useState<Status>("activating");
+
+  useEffect(() => {
+    // Tier comes from the ?tier= query param if Razorpay's callback carries it,
+    // otherwise from what we stored before redirecting to checkout.
+    const params = new URLSearchParams(window.location.search);
+    let tier = params.get("tier") || "";
+    let email = "";
+    try {
+      email = localStorage.getItem("tm_email") || "";
+      if (!tier) tier = localStorage.getItem("tm_tier") || "";
+    } catch {
+      // localStorage unavailable.
+    }
+    if (!TIERS.includes(tier)) tier = "299"; // safe default for the lowest tier
+
+    if (!email) {
+      setStatus("no-email");
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/activate-by-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, tier }),
+        });
+        if (cancelled) return;
+        if (!res.ok) {
+          setStatus("error");
+          return;
+        }
+        try {
+          localStorage.removeItem("tm_email");
+          localStorage.removeItem("tm_tier");
+        } catch {
+          // ignore
+        }
+        setStatus("done");
+      } catch {
+        if (!cancelled) setStatus("error");
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <main>
       <div className="mb-1 font-mono text-xs uppercase tracking-wider text-accent">
         Founding Member
       </div>
-      <h1 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
-        You&apos;re in. Welcome to TheoryMap.
-      </h1>
-      <p className="mt-4 max-w-prose text-lg text-muted">
-        Your founding membership is active. Thank you for backing TheoryMap
-        early.
-      </p>
 
-      <section className="mt-10 rounded-md border border-line bg-card p-5">
-        <h2 className="font-display text-lg font-medium text-ink">What next</h2>
-        <ul className="mt-3 space-y-2 text-ink/90">
-          <li>
-            Check your email for your personal access link — open it on any device
-            to unlock full access there.
-          </li>
-          <li>
-            Then head to{" "}
-            <span className="font-mono text-sm text-ink">theorymap.vercel.app</span>{" "}
-            and every concept&apos;s full relationship map, the connect tool, and
-            all roadmaps will be unlocked.
-          </li>
-          <li>
-            Lost your link or switched devices? Just reply to your receipt email
-            and we&apos;ll re-send it.
-          </li>
-        </ul>
-      </section>
+      {status === "activating" && (
+        <>
+          <h1 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+            Activating your access…
+          </h1>
+          <p className="mt-4 max-w-prose text-lg text-muted">
+            One moment while we unlock your founding membership.
+          </p>
+        </>
+      )}
 
-      <div className="mt-8">
-        <Link
-          href="/"
-          className="inline-block rounded-md bg-accent px-5 py-3 font-medium text-paper no-underline transition-colors hover:bg-accent-hover"
-        >
-          Back to TheoryMap
-        </Link>
-      </div>
+      {status === "done" && (
+        <>
+          <h1 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+            You&apos;re in. Welcome to TheoryMap.
+          </h1>
+          <p className="mt-4 max-w-prose text-lg text-muted">
+            Your founding membership is active on this device. Thank you for
+            backing TheoryMap early.
+          </p>
+          <section className="mt-10 rounded-md border border-line bg-card p-5">
+            <h2 className="font-display text-lg font-medium text-ink">What next</h2>
+            <ul className="mt-3 space-y-2 text-ink/90">
+              <li>
+                Full access is unlocked right here — every concept&apos;s complete
+                relationship map, the connect tool, and all roadmaps.
+              </li>
+              <li>
+                We&apos;ve also emailed you a personal access link. Open it on any
+                other device to unlock access there too.
+              </li>
+              <li>
+                Lost access or switched devices? Reply to that email and we&apos;ll
+                re-send your link.
+              </li>
+            </ul>
+          </section>
+          <div className="mt-8">
+            <Link
+              href="/"
+              className="inline-block rounded-md bg-accent px-5 py-3 font-medium text-paper no-underline transition-colors hover:bg-accent-hover"
+            >
+              Start exploring
+            </Link>
+          </div>
+        </>
+      )}
+
+      {status === "no-email" && (
+        <>
+          <h1 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+            Almost there.
+          </h1>
+          <p className="mt-4 max-w-prose text-lg text-muted">
+            If you just paid, check your inbox — we send a personal access link to
+            the email you used. Open that link to unlock full access. Didn&apos;t
+            get it? Reply to your payment receipt and we&apos;ll sort it out.
+          </p>
+          <div className="mt-8">
+            <Link
+              href="/founding"
+              className="inline-block rounded-md border border-accent px-5 py-3 font-medium text-accent no-underline transition-colors hover:bg-accent/10"
+            >
+              Back to founding page
+            </Link>
+          </div>
+        </>
+      )}
+
+      {status === "error" && (
+        <>
+          <h1 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+            We couldn&apos;t finish activating.
+          </h1>
+          <p className="mt-4 max-w-prose text-lg text-muted">
+            Your payment is safe. We just couldn&apos;t unlock access
+            automatically. Check your inbox for your access link, or reply to your
+            payment receipt and we&apos;ll activate you manually.
+          </p>
+          <div className="mt-8">
+            <Link
+              href="/"
+              className="inline-block rounded-md border border-accent px-5 py-3 font-medium text-accent no-underline transition-colors hover:bg-accent/10"
+            >
+              Back to TheoryMap
+            </Link>
+          </div>
+        </>
+      )}
     </main>
   );
 }
