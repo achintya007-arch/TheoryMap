@@ -11,7 +11,11 @@ const SITE_URL = "https://theorymap.vercel.app";
 // Sender. Resend requires either a verified domain or its shared test sender
 // (onboarding@resend.dev, which only delivers to the account owner's address).
 // Override with RESEND_FROM once a domain is verified in Resend.
-const FROM = process.env.RESEND_FROM || "TheoryMap <onboarding@resend.dev>";
+const DEFAULT_FROM = "TheoryMap <onboarding@resend.dev>";
+const FROM = process.env.RESEND_FROM || DEFAULT_FROM;
+// True when we're sending from Resend's shared sandbox sender — in this mode
+// Resend rejects the entire batch if ANY recipient isn't the account owner.
+const IS_TEST_SENDER = FROM === DEFAULT_FROM;
 
 export const WELCOME_SUBJECT = "You're in. Welcome to TheoryMap.";
 
@@ -79,10 +83,26 @@ export async function sendWelcomeEmail(to: string, token: string): Promise<boole
         <a href="https://theorymap.vercel.app">theorymap.vercel.app</a></p>
     </div>`;
 
-  // Send to the buyer, and copy the founder (so they get the activation link
-  // too — useful for manual follow-up / records). De-duped if they match.
+  // Recipients depend on whether we have a verified domain:
+  //  - Verified (RESEND_FROM set): send to the buyer, CC the founder.
+  //  - Test sandbox (default): Resend rejects any recipient that isn't the
+  //    account owner, so we send ONLY to the founder. The founder then
+  //    forwards the activation link to the buyer manually until a domain is
+  //    verified. The buyer is still unlocked on this device via the cookie.
   const founder = process.env.FOUNDER_EMAIL;
-  const recipients = founder && founder !== to ? [to, founder] : [to];
+  let recipients: string[];
+  if (IS_TEST_SENDER) {
+    if (!founder) {
+      console.warn(
+        "[email] In test-sender mode with no FOUNDER_EMAIL — cannot send. " +
+          `Manual activation for ${to}: ${link}`
+      );
+      return false;
+    }
+    recipients = [founder];
+  } else {
+    recipients = founder && founder !== to ? [to, founder] : [to];
+  }
 
   const { error } = await resend.emails.send({
     from: FROM,
