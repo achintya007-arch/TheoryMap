@@ -1,10 +1,7 @@
 import Link from "next/link";
 import SearchBar, { type SearchItem } from "@/components/SearchBar";
+import FoundingCheckout from "./founding/FoundingCheckout";
 import { getAllNodes, getCoreNodes } from "@/lib/data";
-
-// Placeholder checkout link for the founding-member offer — swap this for the
-// real Gumroad (or other) product URL when ready.
-const FOUNDING_MEMBER_URL = "https://theorymap.gumroad.com/l/theorymap-founding";
 
 const PROBLEM_STEPS = [
   "Learn Dorian",
@@ -232,32 +229,6 @@ export default function HomePage() {
         </ul>
       </section>
 
-      {/* Founding membership */}
-      <section
-        id="founding"
-        className="mt-16 rounded-md border border-accent/35 bg-accent/[0.08] p-6"
-      >
-        <h2 className="font-display text-xl font-semibold text-ink">
-          Founding Membership
-        </h2>
-        <p className="mt-2 font-display text-3xl font-semibold text-accent">
-          ₹299 — Lifetime Access
-        </p>
-        <ul className="mt-4 space-y-2 text-ink/90">
-          <li>Lifetime access to TheoryMap</li>
-          <li>All future content updates included</li>
-          <li>Support the ongoing development of TheoryMap</li>
-        </ul>
-        <a
-          href={FOUNDING_MEMBER_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 inline-block rounded-md bg-accent px-5 py-3 font-medium text-paper no-underline transition-colors hover:bg-accent-hover"
-        >
-          Become a Founding Member
-        </a>
-      </section>
-
       {/* FAQ */}
       <section className="mt-16 border-t border-line pt-10">
         <h2 className="font-display text-xl font-semibold text-ink">
@@ -307,6 +278,19 @@ export default function HomePage() {
             </p>
           </details>
         </div>
+      </section>
+
+      {/* Founding membership — email + tier checkout (same as /founding) */}
+      <section id="founding" className="mt-16 border-t border-line pt-10">
+        <h2 className="font-display text-xl font-semibold text-ink">
+          Become a Founding Member
+        </h2>
+        <p className="mt-2 max-w-prose text-muted">
+          One payment, lifetime access — the full relationship map, the connect
+          tool, and every roadmap. Founding prices are the lowest TheoryMap will
+          ever be.
+        </p>
+        <FoundingCheckout />
       </section>
     </main>
   );

@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { AUTH_COOKIE, verifyToken } from "@/lib/auth";
 import { getRoadmaps } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -11,13 +8,8 @@ export const metadata: Metadata = {
     "Curated starting points for learning guitar theory — guidance, not a fixed curriculum.",
 };
 
-// Roadmaps are a paid feature — redirect anonymous visitors to /founding
-// (see ARCHITECTURE-V2 §3).
-export default async function RoadmapsPage() {
-  const cookieStore = await cookies();
-  const isMember = verifyToken(cookieStore.get(AUTH_COOKIE)?.value) !== null;
-  if (!isMember) redirect("/founding");
-
+// Roadmaps are free for everyone.
+export default function RoadmapsPage() {
   const roadmaps = getRoadmaps();
 
   return (
