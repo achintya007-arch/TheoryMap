@@ -11,9 +11,28 @@ export default function SuccessPage() {
   const [status, setStatus] = useState<Status>("activating");
 
   useEffect(() => {
-    // Tier comes from the ?tier= query param if Razorpay's callback carries it,
-    // otherwise from what we stored before redirecting to checkout.
     const params = new URLSearchParams(window.location.search);
+
+    // Razorpay redirect params — required for the API to verify the payment
+    // signature. If they're absent, the buyer didn't arrive from a real Razorpay
+    // callback, so activation will (correctly) be refused server-side.
+    const razorpay = {
+      razorpay_payment_id: params.get("razorpay_payment_id") || "",
+      razorpay_payment_link_id: params.get("razorpay_payment_link_id") || "",
+      razorpay_payment_link_reference_id:
+        params.get("razorpay_payment_link_reference_id") || "",
+      razorpay_payment_link_status:
+        params.get("razorpay_payment_link_status") || "",
+      razorpay_signature: params.get("razorpay_signature") || "",
+    };
+    const hasRazorpayProof =
+      razorpay.razorpay_payment_id &&
+      razorpay.razorpay_payment_link_id &&
+      razorpay.razorpay_payment_link_status &&
+      razorpay.razorpay_signature;
+
+    // Tier: ?tier= query param wins; fall back to what we stored before
+    // redirecting to checkout.
     let tier = params.get("tier") || "";
     let email = "";
     try {
@@ -24,7 +43,7 @@ export default function SuccessPage() {
     }
     if (!TIERS.includes(tier)) tier = "299"; // safe default for the lowest tier
 
-    if (!email) {
+    if (!email || !hasRazorpayProof) {
       setStatus("no-email");
       return;
     }
@@ -35,7 +54,7 @@ export default function SuccessPage() {
         const res = await fetch("/api/activate-by-email", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, tier }),
+          body: JSON.stringify({ email, tier, ...razorpay }),
         });
         if (cancelled) return;
         if (!res.ok) {
