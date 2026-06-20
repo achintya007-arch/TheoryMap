@@ -43,7 +43,7 @@ export default async function ConceptPage({
   // Gating: members see the full relationship map; everyone else sees a teaser
   // plus a locked block (see ARCHITECTURE-V2 §9).
   const cookieStore = await cookies();
-  const isMember = verifyToken(cookieStore.get(AUTH_COOKIE)?.value) !== null;
+  const isMember = (await verifyToken(cookieStore.get(AUTH_COOKIE)?.value)) !== null;
 
   const groups = getRelationshipGroups(slug);
   const gated = getGatedRelationships(slug);

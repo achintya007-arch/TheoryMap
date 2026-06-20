@@ -1,23 +1,36 @@
-// Activates a founding membership from the post-checkout /success page. Given
-// the buyer's email + tier and the Razorpay redirect-signature params, verifies
-// the signature against RAZORPAY_KEY_SECRET, then mints a token, records the
-// member, emails the activation link, and sets the tm_access cookie so the
-// buyer is unlocked immediately on this device.
+// Activates a founding membership from the post-checkout /success page.
 //
-// Without a valid Razorpay redirect signature, the request is rejected (400).
-// This closes the prior hole where anyone could POST {email, tier} and get
-// access without paying.
+// Defense in depth (one real payment => exactly one account):
+//  1. Verify the Razorpay redirect HMAC signature (proves the params are real).
+//  2. Fetch the payment from Razorpay and require status === "captured".
+//  3. Derive the tier from the ACTUAL amount paid (never trust the request).
+//  4. payment_id is UNIQUE in the DB — a replayed payment is rejected (409).
 
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { generateToken, setAuthCookie, type Tier } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { activationUrl, sendWelcomeEmail } from "@/lib/email";
+import { sendWelcomeEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TIERS: Tier[] = ["299", "499", "999"];
+
+// Derives the tier from the amount captured (in paise). ₹1 (100) is the test
+// link and maps to the lowest tier.
+function amountToTier(amountInPaise: number): Tier | null {
+  switch (amountInPaise) {
+    case 100:
+    case 29900:
+      return "299";
+    case 49900:
+      return "499";
+    case 99900:
+      return "999";
+    default:
+      return null;
+  }
+}
 
 // Razorpay redirect signature: HMAC-SHA256 over
 //   "{payment_link_id}|{payment_link_reference_id}|{payment_link_status}|{payment_id}"
@@ -31,20 +44,34 @@ function razorpaySignatureValid(
   secret: string
 ): boolean {
   const payload = `${paymentLinkId}|${paymentLinkReferenceId}|${paymentLinkStatus}|${paymentId}`;
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(payload)
-    .digest("hex");
+  const expected = crypto.createHmac("sha256", secret).update(payload).digest("hex");
   const expectedBuf = Buffer.from(expected, "utf8");
   const providedBuf = Buffer.from(signature, "utf8");
   if (expectedBuf.length !== providedBuf.length) return false;
   return crypto.timingSafeEqual(expectedBuf, providedBuf);
 }
 
+// Fetches a payment from Razorpay to independently confirm status + amount.
+async function fetchRazorpayPayment(
+  paymentId: string
+): Promise<{ status: string; amount: number } | null> {
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) throw new Error("Razorpay keys not set");
+  const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+  const res = await fetch(
+    `https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`,
+    { headers: { Authorization: `Basic ${auth}` } }
+  );
+  if (!res.ok) return null;
+  const data = (await res.json()) as { status?: string; amount?: number };
+  if (typeof data.status !== "string" || typeof data.amount !== "number") return null;
+  return { status: data.status, amount: data.amount };
+}
+
 export async function POST(request: Request) {
   let body: {
     email?: unknown;
-    tier?: unknown;
     razorpay_payment_id?: unknown;
     razorpay_payment_link_id?: unknown;
     razorpay_payment_link_reference_id?: unknown;
@@ -58,25 +85,18 @@ export async function POST(request: Request) {
   }
 
   const email = typeof body.email === "string" ? body.email.trim() : "";
-  const tier = typeof body.tier === "string" ? body.tier : "";
-
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "Invalid email" }, { status: 400 });
   }
-  if (!TIERS.includes(tier as Tier)) {
-    return NextResponse.json({ error: "Invalid tier" }, { status: 400 });
-  }
 
-  // Razorpay redirect-signature verification — proof that the caller is
-  // arriving from a real, captured payment on this account.
   const paymentId =
     typeof body.razorpay_payment_id === "string" ? body.razorpay_payment_id : "";
   const paymentLinkId =
     typeof body.razorpay_payment_link_id === "string"
       ? body.razorpay_payment_link_id
       : "";
-  // Razorpay omits the reference_id key when no reference was set on the link.
-  // The signature payload still uses an empty string for that slot.
+  // Razorpay omits the reference_id key when no reference was set; the signature
+  // payload still uses an empty string for that slot.
   const paymentLinkReferenceId =
     typeof body.razorpay_payment_link_reference_id === "string"
       ? body.razorpay_payment_link_reference_id
@@ -104,6 +124,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Server not configured" }, { status: 500 });
   }
 
+  // (1) Verify the redirect signature.
   if (
     !razorpaySignatureValid(
       paymentLinkId,
@@ -117,10 +138,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
+  // (2) Independently confirm the payment with Razorpay and (3) derive the tier
+  // from the real captured amount — never from the request body.
+  let payment: { status: string; amount: number } | null;
+  try {
+    payment = await fetchRazorpayPayment(paymentId);
+  } catch {
+    return NextResponse.json({ error: "Server not configured" }, { status: 500 });
+  }
+  if (!payment) {
+    return NextResponse.json({ error: "Could not verify payment" }, { status: 400 });
+  }
+  if (payment.status !== "captured") {
+    return NextResponse.json({ error: "Payment not captured" }, { status: 400 });
+  }
+  const tier = amountToTier(payment.amount);
+  if (!tier) {
+    return NextResponse.json({ error: "Unrecognized amount" }, { status: 400 });
+  }
+
   const token = generateToken(email, tier);
 
-  // Upsert on email so re-running activation (e.g. a refresh) is idempotent.
-  const { error } = await getSupabaseAdmin()
+  // (4) Upsert on email; payment_id is UNIQUE, so a replayed payment with a new
+  // email raises a unique violation (23505) and is rejected — one payment, one
+  // account.
+  const { data, error } = await getSupabaseAdmin()
     .from("members")
     .upsert(
       {
@@ -132,31 +174,34 @@ export async function POST(request: Request) {
         active: true,
       },
       { onConflict: "email" }
-    );
+    )
+    .select("id")
+    .single();
 
   if (error) {
-    console.error("[activate-by-email] Supabase upsert failed:", error.message);
+    if (error.code === "23505") {
+      return NextResponse.json(
+        { error: "This payment has already been used." },
+        { status: 409 }
+      );
+    }
+    console.error("[activate-by-email] Supabase upsert failed:", error.code);
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
+
+  const memberId = data.id;
 
   // Email the activation link (also useful for other devices). Non-fatal: the
   // cookie below already unlocks this device, so a mail failure must not fail
   // activation.
   try {
-    const sent = await sendWelcomeEmail(email, token);
-    if (!sent) {
-      console.warn(
-        `[activate-by-email] Email skipped (no RESEND_API_KEY). Manual activation ` +
-          `for ${email}: ${activationUrl(token)}`
-      );
-    }
-  } catch (e) {
-    console.error(
-      `[activate-by-email] Welcome email failed for ${email}: ${
-        e instanceof Error ? e.message : String(e)
-      }. Manual activation: ${activationUrl(token)}`
-    );
+    await sendWelcomeEmail(email, token);
+  } catch {
+    // Swallow — member is recorded; activation also works via the cookie below.
+    // The link can be re-sent manually from the Supabase row if needed.
   }
+
+  console.log("Member activated:", memberId);
 
   // Set the access cookie so this browser is unlocked right away.
   const response = NextResponse.json({ success: true });

@@ -6,7 +6,7 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { generateToken, type Tier } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { activationUrl, sendWelcomeEmail } from "@/lib/email";
+import { sendWelcomeEmail } from "@/lib/email";
 
 // Node runtime required: uses the crypto module and the Supabase service client.
 export const runtime = "nodejs";
@@ -15,6 +15,7 @@ export const runtime = "nodejs";
 // amounts that don't match a known tier.
 function tierFromAmount(amountInPaise: number): Tier | null {
   switch (amountInPaise) {
+    case 100: // ₹1 test link
     case 29900:
       return "299";
     case 49900:
@@ -87,7 +88,7 @@ export async function POST(request: Request) {
 
   const tier = tierFromAmount(amount);
   if (!tier) {
-    console.warn(`[verify-payment] Unrecognized amount: ${amount} paise (${email}).`);
+    console.warn(`[verify-payment] Unrecognized amount: ${amount} paise.`);
     // Acknowledge so Razorpay stops retrying; flag for manual review.
     return NextResponse.json({ received: true, note: "amount not mapped" }, { status: 200 });
   }
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
   const token = generateToken(email, tier);
 
   // Upsert on email so a repeated webhook (Razorpay may retry) is idempotent.
-  const { error } = await getSupabaseAdmin()
+  const { data, error } = await getSupabaseAdmin()
     .from("members")
     .upsert(
       {
@@ -107,33 +108,28 @@ export async function POST(request: Request) {
         active: true,
       },
       { onConflict: "email" }
-    );
+    )
+    .select("id")
+    .single();
 
   if (error) {
-    console.error("[verify-payment] Supabase upsert failed:", error.message);
+    // Unique payment_id violation — this payment already activated an account.
+    // Acknowledge so Razorpay stops retrying.
+    if (error.code === "23505") {
+      return NextResponse.json({ received: true, note: "already used" }, { status: 200 });
+    }
+    console.error("[verify-payment] Supabase upsert failed:", error.code);
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 
-  // Welcome email with the activation link (the buyer's browser sets the cookie
-  // by visiting it — see /api/activate). Non-fatal: the member is already
-  // recorded, so a mail failure must not fail the webhook (Razorpay would retry
-  // and re-charge nothing, but we'd lose idempotency clarity). Log for manual
-  // follow-up instead.
+  // Welcome email (non-fatal — the member is already recorded).
   try {
-    const sent = await sendWelcomeEmail(email, token);
-    if (!sent) {
-      console.warn(
-        `[verify-payment] Email skipped (no RESEND_API_KEY). Manual activation ` +
-          `for ${email}: ${activationUrl(token)}`
-      );
-    }
-  } catch (e) {
-    console.error(
-      `[verify-payment] Welcome email failed for ${email}: ${
-        e instanceof Error ? e.message : String(e)
-      }. Manual activation: ${activationUrl(token)}`
-    );
+    await sendWelcomeEmail(email, token);
+  } catch {
+    // Swallow; access can be re-sent manually from the Supabase row if needed.
   }
+
+  console.log("Member activated:", data.id);
 
   return NextResponse.json({ received: true }, { status: 200 });
 }

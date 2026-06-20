@@ -14,8 +14,8 @@ export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token");
 
-  // Reject anything that isn't a valid token we signed.
-  if (!verifyToken(token)) {
+  // Reject anything that isn't a valid token we signed (and an active member).
+  if (!(await verifyToken(token))) {
     return NextResponse.redirect(new URL("/founding", request.url));
   }
 

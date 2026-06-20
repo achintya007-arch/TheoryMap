@@ -4,6 +4,7 @@
 
 import jwt from "jsonwebtoken";
 import type { NextRequest, NextResponse } from "next/server";
+import { getSupabaseAdmin } from "./supabase";
 
 export const AUTH_COOKIE = "tm_access";
 
@@ -26,19 +27,43 @@ export function generateToken(email: string, tier: string): string {
   return jwt.sign({ email, tier }, getSecret());
 }
 
-// Returns the decoded payload, or null if the token is missing/invalid.
-export function verifyToken(token: string | undefined | null): TokenPayload | null {
+// Verifies the JWT signature, then confirms the member is still active in the
+// database. Returns the payload, or null if the token is missing/invalid OR the
+// member has been deactivated (set members.active = false to revoke access).
+// Async because of the DB check — all callers must await.
+export async function verifyToken(
+  token: string | undefined | null
+): Promise<TokenPayload | null> {
   if (!token) return null;
+
+  let email: string;
+  let tier: string;
   try {
-    const decoded = jwt.verify(token, getSecret());
+    const decoded = jwt.verify(token, getSecret(), { algorithms: ["HS256"] });
     if (typeof decoded === "string") return null;
-    const email = decoded.email;
-    const tier = decoded.tier;
-    if (typeof email !== "string" || typeof tier !== "string") return null;
-    return { email, tier };
+    if (typeof decoded.email !== "string" || typeof decoded.tier !== "string") {
+      return null;
+    }
+    email = decoded.email;
+    tier = decoded.tier;
   } catch {
     return null;
   }
+
+  // Revocation check: the member row must exist and be active. Fail closed on
+  // any DB error so a transient issue can't silently grant access.
+  try {
+    const { data, error } = await getSupabaseAdmin()
+      .from("members")
+      .select("active")
+      .eq("email", email)
+      .maybeSingle();
+    if (error || !data || data.active !== true) return null;
+  } catch {
+    return null;
+  }
+
+  return { email, tier };
 }
 
 // Sets the HttpOnly access cookie on a route-handler response. The cookie is

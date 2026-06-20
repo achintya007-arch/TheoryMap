@@ -1,26 +1,64 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { findPath, getAllNodes } from "@/lib/data";
+import { useEffect, useState } from "react";
 
-// Interactive connect UI. Rendered only for members — the parent server
-// component (page.tsx) gates access and redirects anonymous visitors.
-export default function ConnectClient() {
-  const nodes = useMemo(
-    () =>
-      getAllNodes()
-        .slice()
-        .sort((a, b) => a.title.localeCompare(b.title)),
-    []
-  );
+// Minimal node list (slug + title) passed from the server page. The client
+// imports NO content data and NO findPath — pathfinding happens in /api/connect
+// so edge explanations never reach a public bundle.
+interface NodeOption {
+  slug: string;
+  title: string;
+}
+
+interface Hop {
+  label: string;
+  explanation: string;
+  toSlug: string;
+  toTitle: string;
+}
+
+type Result =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "error" }
+  | { kind: "none" }
+  | { kind: "same" }
+  | { kind: "path"; start: string; hops: Hop[] };
+
+export default function ConnectClient({ nodes }: { nodes: NodeOption[] }) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [result, setResult] = useState<Result>({ kind: "idle" });
 
-  // undefined = not both chosen yet; null = no path; [] = same node; hops otherwise.
-  const path = useMemo(() => {
-    if (!from || !to) return undefined;
-    return findPath(from, to);
+  useEffect(() => {
+    if (!from || !to) {
+      setResult({ kind: "idle" });
+      return;
+    }
+    let cancelled = false;
+    setResult({ kind: "loading" });
+    (async () => {
+      try {
+        const res = await fetch("/api/connect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fromSlug: from, toSlug: to }),
+        });
+        if (cancelled) return;
+        if (!res.ok) {
+          setResult({ kind: "error" });
+          return;
+        }
+        const data = (await res.json()) as Result;
+        if (!cancelled) setResult(data);
+      } catch {
+        if (!cancelled) setResult({ kind: "error" });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [from, to]);
 
   return (
@@ -70,37 +108,35 @@ export default function ConnectClient() {
       </div>
 
       <section className="mt-10">
-        {path === undefined && (
-          <p className="text-muted">
-            Choose both concepts to see how they connect.
-          </p>
+        {result.kind === "idle" && (
+          <p className="text-muted">Choose both concepts to see how they connect.</p>
         )}
-        {path === null && (
-          <p className="text-muted">
-            No explained path connects these two yet.
-          </p>
+        {result.kind === "loading" && <p className="text-muted">Finding the path…</p>}
+        {result.kind === "error" && (
+          <p className="text-muted">Something went wrong. Try again.</p>
         )}
-        {path && path.length === 0 && (
+        {result.kind === "none" && (
+          <p className="text-muted">No explained path connects these two yet.</p>
+        )}
+        {result.kind === "same" && (
           <p className="text-muted">
             That&apos;s the same concept — pick two different ones.
           </p>
         )}
-        {path && path.length > 0 && (
+        {result.kind === "path" && (
           <ol className="space-y-4">
-            <li className="font-display text-lg font-medium text-ink">
-              {path[0].from.title}
-            </li>
-            {path.map((hop, i) => (
+            <li className="font-display text-lg font-medium text-ink">{result.start}</li>
+            {result.hops.map((hop, i) => (
               <li key={i} className="border-l-2 border-accent/40 pl-4">
                 <div className="font-mono text-xs uppercase tracking-wider text-accent">
                   {hop.label} ↓
                 </div>
                 <p className="mt-1 text-sm text-muted">{hop.explanation}</p>
                 <Link
-                  href={`/concept/${hop.to.slug}`}
+                  href={`/concept/${hop.toSlug}`}
                   className="mt-1 inline-block font-display text-lg font-medium text-ink no-underline hover:text-accent-hover"
                 >
-                  {hop.to.title}
+                  {hop.toTitle}
                 </Link>
               </li>
             ))}
