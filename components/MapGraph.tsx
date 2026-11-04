@@ -49,13 +49,17 @@ type ConceptData = {
 function ConceptNodeView({ data, selected }: NodeProps<Node<ConceptData>>) {
   return (
     <div
-      className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-opacity ${
-        data.core ? "border-accent bg-card" : "border-line bg-card"
-      } ${selected ? "ring-2 ring-accent" : ""} ${data.dim ? "opacity-30" : "opacity-100"}`}
+      className={`flex items-center gap-2 rounded-full border transition ${
+        data.core
+          ? "border-accent/80 bg-card px-3.5 py-2 font-semibold text-ink shadow-[0_0_0_4px_rgb(var(--accent)/0.12)]"
+          : "border-line bg-paper px-3 py-1.5 text-muted"
+      } text-sm ${selected ? "ring-2 ring-link" : ""} ${
+        data.dim ? "opacity-25" : "opacity-100"
+      }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
       <span className={`h-2 w-2 shrink-0 rounded-full ${TYPE_DOT[data.type] ?? "bg-muted"}`} />
-      <span className="whitespace-nowrap font-medium text-ink">{data.label}</span>
+      <span className="whitespace-nowrap">{data.label}</span>
       <Handle type="source" position={Position.Bottom} className="!opacity-0" />
     </div>
   );
@@ -215,6 +219,19 @@ export default function MapGraph({
   const selNode = selected ? nodeBySlug.get(selected) : null;
   const selWidget = selected ? widgets[selected] : undefined;
 
+  // Keyboard: Enter/Space on a focused graph node opens its panel.
+  const onKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const id = (document.activeElement as HTMLElement | null)?.getAttribute("data-id");
+      if (id && nodeBySlug.has(id)) {
+        e.preventDefault();
+        setSelected(id);
+      }
+    },
+    [nodeBySlug]
+  );
+
   if (!mounted) {
     return (
       <div className="flex h-full w-full items-center justify-center text-sm text-muted">
@@ -224,7 +241,7 @@ export default function MapGraph({
   }
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full" onKeyDown={onKeyDown}>
       <ReactFlow
         nodes={nodes}
         edges={edges}

@@ -30,8 +30,16 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
       <body className="min-h-dvh">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:font-medium focus:text-white"
+        >
+          Skip to content
+        </a>
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-5 py-10">{children}</div>
+        <div id="main" className="mx-auto max-w-3xl px-5 py-10">
+          {children}
+        </div>
         <footer className="mx-auto max-w-3xl px-5 pb-12">
           <div className="flex items-center gap-2 border-t border-line pt-6 text-xs text-muted">
             {/* eslint-disable-next-line @next/next/no-img-element */}
