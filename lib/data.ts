@@ -4,7 +4,7 @@
 import nodesData from "@/content/nodes.json";
 import edgesData from "@/content/edges.json";
 import roadmapsData from "@/content/roadmaps.json";
-import type { ConceptNode, Edge, RelType, Roadmap } from "./types";
+import type { ConceptNode, ConceptType, Edge, RelType, Roadmap } from "./types";
 import { edgePhrase, type RelDirection } from "./relationships";
 
 const nodes = nodesData as ConceptNode[];
@@ -22,6 +22,42 @@ export function getCoreNodes(): ConceptNode[] {
 
 export function getNode(slug: string): ConceptNode | undefined {
   return nodeBySlug.get(slug);
+}
+
+// ---- Full graph data (for the interactive /map view) ----
+
+export interface GraphNode {
+  slug: string;
+  title: string;
+  type: ConceptType;
+  core: boolean;
+}
+export interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  type: RelType;
+  label: string;
+}
+
+// Flattened node+edge lists for the map. Served only to members (the /map route
+// is gated), so the explained edge set stays out of anonymous bundles.
+export function getGraphData(): { nodes: GraphNode[]; edges: GraphEdge[] } {
+  return {
+    nodes: nodes.map((n) => ({
+      slug: n.slug,
+      title: n.title,
+      type: n.type,
+      core: Boolean(n.core),
+    })),
+    edges: edges.map((e, i) => ({
+      id: `e${i}`,
+      source: e.from,
+      target: e.to,
+      type: e.type,
+      label: edgePhrase(e.type, "forward"),
+    })),
+  };
 }
 
 // ---- Relationship rail (generated, never hand-authored per page) ----

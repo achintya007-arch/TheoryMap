@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV = [
+  { href: "/map", label: "Map" },
   { href: "/roadmaps", label: "Roadmaps" },
   { href: "/connect", label: "Connect" },
 ];
