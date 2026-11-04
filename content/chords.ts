@@ -146,6 +146,51 @@ export const CHORDS: ChordDef[] = [
       },
     ],
   },
+  {
+    id: "g-dom7",
+    display: "G7",
+    root: "G",
+    quality: "dom7",
+    voicings: [
+      { label: "Open", baseFret: 1, frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, 0, 0, 0, 1] },
+    ],
+  },
+  {
+    id: "e-dom7",
+    display: "E7",
+    root: "E",
+    quality: "dom7",
+    voicings: [
+      { label: "Open", baseFret: 1, frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0] },
+    ],
+  },
+  {
+    id: "a-dom7",
+    display: "A7",
+    root: "A",
+    quality: "dom7",
+    voicings: [
+      { label: "Open", baseFret: 1, frets: [-1, 0, 2, 0, 2, 0], fingers: [0, 0, 2, 0, 3, 0] },
+    ],
+  },
+  {
+    id: "e5",
+    display: "E5",
+    root: "E",
+    quality: "power",
+    voicings: [
+      { label: "Power", baseFret: 1, frets: [0, 2, 2, -1, -1, -1], fingers: [0, 1, 2, 0, 0, 0] },
+    ],
+  },
+  {
+    id: "a5",
+    display: "A5",
+    root: "A",
+    quality: "power",
+    voicings: [
+      { label: "Power", baseFret: 1, frets: [-1, 0, 2, 2, -1, -1], fingers: [0, 0, 1, 3, 0, 0] },
+    ],
+  },
 ];
 
 export const CHORD_BY_ID = new Map(CHORDS.map((c) => [c.id, c]));

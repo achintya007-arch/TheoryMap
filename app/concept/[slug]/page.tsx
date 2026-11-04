@@ -11,6 +11,12 @@ import { AUTH_COOKIE, verifyToken } from "@/lib/auth";
 import RelationshipGroups from "@/components/RelationshipGroups";
 import GatedRelationships from "@/components/GatedRelationships";
 import LearningPosition from "@/components/LearningPosition";
+import Fretboard from "@/components/Fretboard";
+import ChordDiagramList from "@/components/ChordDiagramList";
+import ChordPaywall from "@/components/ChordPaywall";
+import { CONCEPT_WIDGET } from "@/lib/music/concept-widgets";
+import { CHORD_BY_ID } from "@/content/chords";
+import type { ChordDef } from "@/lib/music/voicings";
 
 // Rendered per-request: the page reads the auth cookie to gate relationship
 // depth, so it must not be statically cached (otherwise the free/locked version
@@ -51,6 +57,17 @@ export default async function ConceptPage({
   const hasFacts = node.formula || node.spelling || node.soundCharacter;
   const hasGuitar =
     node.guitarApplication || (node.songExamples && node.songExamples.length > 0);
+
+  // Music widget: scale/mode → free fretboard; chord → gated chord diagrams.
+  // Chord voicing data is resolved only for members so it stays out of
+  // anonymous bundles.
+  const widget = CONCEPT_WIDGET[slug];
+  const chordDefs: ChordDef[] =
+    widget?.kind === "chords" && isMember
+      ? widget.chordIds
+          .map((id) => CHORD_BY_ID.get(id))
+          .filter((c): c is ChordDef => Boolean(c))
+      : [];
 
   return (
     <main>
@@ -135,6 +152,22 @@ export default async function ConceptPage({
             </>
           )}
         </details>
+      )}
+
+      {/* Music widget — fretboard (free) or chord diagrams (gated) */}
+      {widget && (
+        <section className="mt-10 border-t border-line pt-8">
+          <h2 className="mb-4 font-display text-xl font-semibold text-ink">
+            {widget.kind === "fretboard" ? "On the fretboard" : "Chord shapes"}
+          </h2>
+          {widget.kind === "fretboard" ? (
+            <Fretboard root={widget.root} scale={widget.scale} />
+          ) : isMember ? (
+            <ChordDiagramList chords={chordDefs} />
+          ) : (
+            <ChordPaywall />
+          )}
+        </section>
       )}
 
       {/* Learning position — derived from existing edges, a guide not a strict order */}

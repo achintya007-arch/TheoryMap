@@ -3,7 +3,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AUTH_COOKIE, verifyToken } from "@/lib/auth";
 import { getGraphData } from "@/lib/data";
-import MapGraph from "@/components/MapGraph";
+import MapGraph, { type PanelWidget } from "@/components/MapGraph";
+import { CONCEPT_WIDGET } from "@/lib/music/concept-widgets";
+import { CHORD_BY_ID } from "@/content/chords";
+import type { ChordDef } from "@/lib/music/voicings";
 
 export const metadata: Metadata = {
   title: "The Map — TheoryMap",
@@ -17,6 +20,20 @@ export default async function MapPage() {
   if (!member) redirect("/founding");
 
   const data = getGraphData();
+
+  // Resolve each concept's widget here (members only), so chord voicing data is
+  // passed to the client already-gated rather than imported into a shared bundle.
+  const widgets: Record<string, PanelWidget> = {};
+  for (const [slug, w] of Object.entries(CONCEPT_WIDGET)) {
+    if (w.kind === "fretboard") {
+      widgets[slug] = w;
+    } else {
+      const chords = w.chordIds
+        .map((id) => CHORD_BY_ID.get(id))
+        .filter((c): c is ChordDef => Boolean(c));
+      widgets[slug] = { kind: "chords", chords };
+    }
+  }
 
   return (
     <main>
@@ -35,7 +52,7 @@ export default async function MapPage() {
       {/* Full-bleed so the graph has room beyond the reading column. */}
       <div className="relative left-1/2 mt-6 w-screen -translate-x-1/2 px-4">
         <div className="mx-auto h-[72vh] max-w-[1400px] overflow-hidden rounded-lg border border-line bg-card">
-          <MapGraph data={data} />
+          <MapGraph data={data} widgets={widgets} />
         </div>
       </div>
     </main>

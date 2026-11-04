@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   ReactFlow,
   Background,
@@ -16,6 +16,16 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import type { GraphNode, GraphEdge } from "@/lib/data";
+import type { ScaleId } from "@/lib/music/scales";
+import type { ChordDef } from "@/lib/music/voicings";
+import Fretboard from "./Fretboard";
+import ChordDiagramList from "./ChordDiagramList";
+
+// Widget data resolved server-side (on the gated /map route) and passed in, so
+// chord voicings never ship to anonymous clients.
+export type PanelWidget =
+  | { kind: "fretboard"; root: string; scale: ScaleId }
+  | { kind: "chords"; chords: ChordDef[] };
 
 // Dot color by concept type — kept within the blue/gold/neutral palette.
 const TYPE_DOT: Record<string, string> = {
@@ -118,11 +128,17 @@ function computeLayout(nodes: GraphNode[], edges: GraphEdge[]) {
 
 export default function MapGraph({
   data,
+  widgets,
 }: {
   data: { nodes: GraphNode[]; edges: GraphEdge[] };
+  widgets: Record<string, PanelWidget>;
 }) {
-  const router = useRouter();
   const [hovered, setHovered] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const nodeBySlug = useMemo(
+    () => new Map(data.nodes.map((n) => [n.slug, n])),
+    [data.nodes]
+  );
   // React Flow measures the DOM, so render it only after hydration to avoid an
   // SSR/client mismatch (server has no width/height).
   const [mounted, setMounted] = useState(false);
@@ -187,11 +203,17 @@ export default function MapGraph({
   );
 
   const onNodeClick: NodeMouseHandler = useCallback(
-    (_e, node) => router.push(`/concept/${node.id}`),
-    [router]
+    (_e, node) => setSelected(node.id),
+    []
   );
   const onNodeEnter: NodeMouseHandler = useCallback((_e, node) => setHovered(node.id), []);
-  const onPaneClick = useCallback(() => setHovered(null), []);
+  const onPaneClick = useCallback(() => {
+    setHovered(null);
+    setSelected(null);
+  }, []);
+
+  const selNode = selected ? nodeBySlug.get(selected) : null;
+  const selWidget = selected ? widgets[selected] : undefined;
 
   if (!mounted) {
     return (
@@ -202,28 +224,71 @@ export default function MapGraph({
   }
 
   return (
-    <ReactFlow
-      nodes={nodes}
-      edges={edges}
-      nodeTypes={nodeTypes}
-      onNodeClick={onNodeClick}
-      onNodeMouseEnter={onNodeEnter}
-      onNodeMouseLeave={() => setHovered(null)}
-      onPaneClick={onPaneClick}
-      fitView
-      minZoom={0.3}
-      maxZoom={2}
-      proOptions={{ hideAttribution: true }}
-    >
-      <Background color="rgb(var(--border))" gap={28} />
-      <Controls className="!border-line !bg-card" />
-      <MiniMap
-        pannable
-        zoomable
-        maskColor="rgb(var(--bg) / 0.6)"
-        style={{ background: "rgb(var(--surface))" }}
-        nodeColor={() => "rgb(var(--accent))"}
-      />
-    </ReactFlow>
+    <div className="relative h-full w-full">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        onNodeClick={onNodeClick}
+        onNodeMouseEnter={onNodeEnter}
+        onNodeMouseLeave={() => setHovered(null)}
+        onPaneClick={onPaneClick}
+        fitView
+        minZoom={0.3}
+        maxZoom={2}
+        proOptions={{ hideAttribution: true }}
+      >
+        <Background color="rgb(var(--border))" gap={28} />
+        <Controls className="!border-line !bg-card" />
+        <MiniMap
+          pannable
+          zoomable
+          maskColor="rgb(var(--bg) / 0.6)"
+          style={{ background: "rgb(var(--surface))" }}
+          nodeColor={() => "rgb(var(--accent))"}
+        />
+      </ReactFlow>
+
+      {/* Detail panel: bottom sheet on mobile, right side panel on desktop */}
+      {selNode && (
+        <div className="absolute inset-x-0 bottom-0 z-10 max-h-[78%] overflow-y-auto border-t border-line bg-card p-4 shadow-xl sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[400px] sm:border-l sm:border-t-0">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                {selNode.type}
+              </div>
+              <h3 className="font-display text-xl font-semibold text-ink">
+                {selNode.title}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelected(null)}
+              aria-label="Close panel"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line text-muted hover:text-link-hover"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div className="mt-4">
+            {selWidget?.kind === "fretboard" ? (
+              <Fretboard root={selWidget.root} scale={selWidget.scale} />
+            ) : selWidget?.kind === "chords" ? (
+              <ChordDiagramList chords={selWidget.chords} />
+            ) : (
+              <p className="text-sm text-muted">No diagram for this concept yet.</p>
+            )}
+          </div>
+
+          <Link
+            href={`/concept/${selNode.slug}`}
+            className="mt-4 inline-block text-sm text-link no-underline hover:text-link-hover"
+          >
+            Open full page →
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }
