@@ -13,6 +13,11 @@
   (e.g. bg-accent/[0.08], text-ink/90) work via rgb(var(--x) / <alpha>).
   All text/surface pairs verified ≥ WCAG AA.
 */
+html {
+  /* offset in-page anchor jumps so content clears the sticky header */
+  scroll-padding-top: 5rem;
+}
+
 :root {
   color-scheme: dark;
 

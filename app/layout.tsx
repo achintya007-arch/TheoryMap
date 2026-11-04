@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Fraunces, Inter } from "next/font/google";
+import SiteHeader from "@/components/SiteHeader";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   title: "TheoryMap — the connected guitar theory reference",
   description:
     "Understand any guitar-theory concept and how it connects to the whole system.",
+  icons: { icon: "/logo.png", apple: "/logo.png" },
 };
 
 export default function RootLayout({
@@ -28,29 +29,16 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
-      <body>
-        <div className="mx-auto max-w-3xl px-5 py-8">
-          <header className="mb-10 flex items-baseline justify-between">
-            <Link
-              href="/"
-              className="font-display text-xl font-semibold text-ink no-underline"
-            >
-              TheoryMap
-            </Link>
-            <nav className="flex gap-4 text-sm">
-              <Link href="/roadmaps" className="text-muted hover:text-link-hover">
-                Roadmaps
-              </Link>
-              <Link href="/connect" className="text-muted hover:text-link-hover">
-                Connect
-              </Link>
-            </nav>
-          </header>
-          {children}
-          <footer className="mt-16 border-t border-line pt-6 text-xs text-muted">
+      <body className="min-h-dvh">
+        <SiteHeader />
+        <div className="mx-auto max-w-3xl px-5 py-10">{children}</div>
+        <footer className="mx-auto max-w-3xl px-5 pb-12">
+          <div className="flex items-center gap-2 border-t border-line pt-6 text-xs text-muted">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="" width={16} height={16} className="rounded" />
             A connected reference for guitar music theory.
-          </footer>
-        </div>
+          </div>
+        </footer>
       </body>
     </html>
   );
