@@ -118,18 +118,23 @@ The eleven types: `BUILT_FROM`, `PARENT_OF`, `INSTANCE_OF`, `APPEARS_IN`,
 
 ## 9. UI philosophy
 
-- **The graph is infrastructure, not the interface.** Do **not** build a
-  force-directed graph view as the hero. The primary experience is: search →
-  read a concept page → follow explained links. (A small local 1–2 hop view is
-  acceptable later; a full hairball is not.)
+- **The graph is infrastructure, not the hero.** The primary experience is
+  still: search → read a concept page → follow explained links. An interactive
+  force-directed graph now exists at **`/map`** (gated, React Flow) as a
+  deliberate override of the original "no graph view" stop — but it is a
+  *dedicated, secondary* surface, not the homepage/reading experience. Do not
+  promote it to the hero.
 - **Progressive disclosure.** Answer the 80% above the fold (tl;dr → formula/
   spelling → sound → application). Collapse the rest. A 15-section wall is the
   exact overwhelm we're curing.
 - **Mobile-first and deep-linkable.** Confusion happens on a second screen mid-
   video; every concept must be a clean standalone URL.
-- **Restrained, editorial, fast.** Design tokens are in `tailwind.config.ts`
-  (`paper`, `ink`, `accent`, `muted`, `line`, etc.); relationship-type labels
-  render as small mono tags. Keep it legible — this is a reading tool.
+- **Restrained, editorial, fast.** Design tokens are **CSS variables in
+  `app/globals.css`** (channel form) consumed by Tailwind — a blue system
+  sampled from the brand logo (`paper`/`--bg`, `ink`, `accent` brand blue,
+  `link` for accent text, `root` gold for note roots, `muted`, `line`). Tune the
+  whole look from that one file. Relationship-type labels render as small mono
+  tags. Keep it legible — this is a reading tool.
 
 ## 10. Technical stack
 
@@ -138,6 +143,11 @@ The eleven types: `BUILT_FROM`, `PARENT_OF`, `INSTANCE_OF`, `APPEARS_IN`,
   in-memory (`lib/data.ts`). This is correct at this scale — do **not** introduce
   a graph DB (Neo4j etc.); it's premature.
 - Fonts via `next/font/google` (Fraunces display, Inter body).
+- **Interactive graph:** `@xyflow/react` (React Flow), gated to `/map`.
+- **Music engine:** `lib/music/` (notes/scales/chords/voicings) — chord tones and
+  scale notes are **computed from theory, never typed**, and unit-tested.
+- **Tooling:** `vitest` (`npm test`) for the music engine; `playwright` (dev-only)
+  for screenshots.
 
 **Conventions Claude Code must follow:**
 - **Dynamic route `params` are Promises in Next 15** — always
@@ -146,8 +156,10 @@ The eleven types: `BUILT_FROM`, `PARENT_OF`, `INSTANCE_OF`, `APPEARS_IN`,
   interactive pieces (search, the connect form). Concept pages are server
   components but rendered per-request (force-dynamic) so they can gate on the
   `tm_access` cookie.
-- Pure helpers in `lib/` must stay framework-agnostic (no `server-only`) so the
-  client `/connect` UI can import `findPath`.
+- Pure helpers in `lib/` stay framework-agnostic (no `server-only`). But the
+  edge/chord datasets must not reach anonymous bundles: pathfinding and the map
+  are served through gated routes (`/api/connect`, `/map`), and chord voicings
+  are resolved server-side for members only.
 - Use the Tailwind color tokens, not raw hex, in components.
 
 **File map:**
@@ -163,16 +175,21 @@ lib/supabase.ts           lazy Supabase admin/anon clients
 app/page.tsx              homepage / sales landing (server) + SearchBar (client)
 app/concept/[slug]/page.tsx   concept page (server, force-dynamic, gated)
 app/connect/page.tsx      auth gate (server) -> ConnectClient.tsx (client)
-app/roadmaps/page.tsx     roadmaps (server, gated)
+app/roadmaps/page.tsx     roadmaps (server, free)
+app/map/page.tsx          interactive graph (server, gated) -> MapGraph.tsx
 app/founding/page.tsx     sales page + Razorpay tiers
 app/success/page.tsx      post-payment confirmation
 app/api/verify-payment/   Razorpay webhook (records member, mints token)
 app/api/activate/         token activation link -> sets cookie -> /success
-components/               SearchBar, RelationshipGroups, GatedRelationships, ...
+app/api/connect/          gated server-side pathfinding (findPath)
+lib/music/                notes/scales/chords/voicings engine (computed, tested)
+lib/music/concept-widgets.ts  slug -> fretboard (free) / chord diagrams (gated)
+content/chords.ts         curated chord voicings (tones computed, not stored)
+components/               SearchBar, SiteHeader, MapGraph, Fretboard, ChordDiagram, ...
 .env.example              required env vars (Razorpay / Supabase / JWT)
 ```
 
-**Commands:** `npm run dev` · `npm run build` · `npm start` · `npm run lint`
+**Commands:** `npm run dev` · `npm run build` · `npm start` · `npm run lint` · `npm test`
 
 **Adding a concept (the common task):**
 1. Add a `ConceptNode` to `content/nodes.json` (match `lib/types.ts`).
@@ -217,7 +234,9 @@ Hard stops that still hold. Do not add these without an explicit decision:
   commoditized.)
 - Analytics SDKs, gamification, streaks, XP — these push toward an engagement
   product that betrays the reference mission.
-- A full force-directed graph visualization as the main UI.
+- A full force-directed graph as the **main UI / hero**. (An interactive graph
+  was built as a deliberate, gated *secondary* view at `/map` — that override
+  does not extend to making it the primary experience.)
 - Practice drills, lessons, courses, or original video production (we organize
   and connect; we are not a lesson platform or a YouTube competitor).
 - Comprehensiveness for its own sake. Depth on the rock/blues core wins.
