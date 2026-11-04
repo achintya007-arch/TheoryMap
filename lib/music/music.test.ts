@@ -89,4 +89,9 @@ describe("scales: note lists computed + correctly spelled", () => {
     expect(names(getScaleNotes("C", "major_pentatonic"))).toEqual(["C", "D", "E", "G", "A"]);
     expect(names(getScaleNotes("A", "blues"))).toEqual(["A", "C", "D", "Eb", "E", "G"]);
   });
+  it("labels interval degrees for any scale", () => {
+    expect(getScaleNotes("C", "major").map((n) => n.degreeLabel)).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
+    expect(getScaleNotes("A", "minor_pentatonic").map((n) => n.degreeLabel)).toEqual(["1", "b3", "4", "5", "b7"]);
+    expect(getScaleNotes("A", "blues").map((n) => n.degreeLabel)).toEqual(["1", "b3", "4", "b5", "5", "b7"]);
+  });
 });

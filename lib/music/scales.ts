@@ -49,11 +49,23 @@ export const SCALES: Record<ScaleId, ScaleFormula> = {
   },
 };
 
+// Interval-degree label by semitone distance from the root — correct for any
+// scale (so a minor pentatonic reads 1 b3 4 5 b7, not 1 2 3 4 5).
+const DEGREE_BY_SEMITONE: Record<number, string> = {
+  0: "1", 1: "b2", 2: "2", 3: "b3", 4: "3", 5: "4",
+  6: "b5", 7: "5", 8: "b6", 9: "6", 10: "b7", 11: "7",
+};
+
+export function semitoneDegree(semitones: number): string {
+  return DEGREE_BY_SEMITONE[((semitones % 12) + 12) % 12];
+}
+
 export interface ScaleNote {
   note: Note;
   name: string;
   semitonesFromRoot: number;
-  degree: number; // 1-based position in the scale
+  position: number; // 1-based position in the scale
+  degreeLabel: string; // interval degree, e.g. "b3"
 }
 
 export function getScaleNotes(root: string, scale: ScaleId): ScaleNote[] {
@@ -61,7 +73,13 @@ export function getScaleNotes(root: string, scale: ScaleId): ScaleNote[] {
   const f = SCALES[scale];
   return f.semitones.map((semi, i) => {
     const note = spellFrom(r, semi, f.letterSteps[i]);
-    return { note, name: formatNote(note), semitonesFromRoot: semi, degree: i + 1 };
+    return {
+      note,
+      name: formatNote(note),
+      semitonesFromRoot: semi,
+      position: i + 1,
+      degreeLabel: semitoneDegree(semi),
+    };
   });
 }
 
