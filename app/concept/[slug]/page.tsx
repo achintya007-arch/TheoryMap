@@ -106,7 +106,7 @@ export default async function ConceptPage({
           <p className="text-ink/90">{node.whyItMatters}</p>
         </div>
         <div className="rounded-md border border-accent/35 bg-accent/[0.08] p-4">
-          <h2 className="mb-1 font-display text-lg font-medium text-accent">
+          <h2 className="mb-1 font-display text-lg font-medium text-link">
             Common misconception
           </h2>
           <p className="text-ink/90">{node.misconception}</p>

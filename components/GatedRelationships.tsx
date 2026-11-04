@@ -22,12 +22,12 @@ export default function GatedRelationships({
       <ul className="space-y-3">
         {teaser.map((rel) => (
           <li key={`${rel.label}:${rel.node.slug}`} className="border-l-2 border-line pl-3">
-            <div className="font-mono text-xs uppercase tracking-wider text-accent">
+            <div className="font-mono text-xs uppercase tracking-wider text-link">
               {rel.label}
             </div>
             <Link
               href={`/concept/${rel.node.slug}`}
-              className="font-medium text-ink no-underline hover:text-accent-hover"
+              className="font-medium text-ink no-underline hover:text-link-hover"
             >
               {rel.node.title}
             </Link>
@@ -58,7 +58,7 @@ export default function GatedRelationships({
           </ul>
           <Link
             href="/founding"
-            className="mt-5 inline-block rounded-md bg-accent px-5 py-3 font-medium text-paper no-underline transition-colors hover:bg-accent-hover"
+            className="mt-5 inline-block rounded-md bg-accent px-5 py-3 font-medium text-white no-underline transition-colors hover:bg-accent-hover"
           >
             Unlock full access — ₹299
           </Link>

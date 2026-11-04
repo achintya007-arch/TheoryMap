@@ -16,7 +16,7 @@ export default function RelationshipGroups({
     <div className="space-y-6">
       {groups.map((group) => (
         <section key={`${group.type}:${group.direction}`}>
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-wider text-accent">
+          <h3 className="mb-2 font-mono text-xs uppercase tracking-wider text-link">
             {group.label}
           </h3>
           <ul className="space-y-3">
@@ -24,7 +24,7 @@ export default function RelationshipGroups({
               <li key={item.node.slug} className="border-l-2 border-line pl-3">
                 <Link
                   href={`/concept/${item.node.slug}`}
-                  className="font-medium text-ink no-underline hover:text-accent-hover"
+                  className="font-medium text-ink no-underline hover:text-link-hover"
                 >
                   {item.node.title}
                 </Link>

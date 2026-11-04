@@ -33,7 +33,7 @@ export default function LearningPosition({
                 <li key={item.node.slug}>
                   <Link
                     href={`/concept/${item.node.slug}`}
-                    className="text-ink no-underline hover:text-accent-hover"
+                    className="text-ink no-underline hover:text-link-hover"
                   >
                     {item.node.title}
                   </Link>
@@ -54,7 +54,7 @@ export default function LearningPosition({
                 <li key={item.node.slug}>
                   <Link
                     href={`/concept/${item.node.slug}`}
-                    className="text-ink no-underline hover:text-accent-hover"
+                    className="text-ink no-underline hover:text-link-hover"
                   >
                     {item.node.title}
                   </Link>

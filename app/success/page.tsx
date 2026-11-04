@@ -80,7 +80,7 @@ export default function SuccessPage() {
 
   return (
     <main>
-      <div className="mb-1 font-mono text-xs uppercase tracking-wider text-accent">
+      <div className="mb-1 font-mono text-xs uppercase tracking-wider text-link">
         Founding Member
       </div>
 
@@ -124,7 +124,7 @@ export default function SuccessPage() {
           <div className="mt-8">
             <Link
               href="/"
-              className="inline-block rounded-md bg-accent px-5 py-3 font-medium text-paper no-underline transition-colors hover:bg-accent-hover"
+              className="inline-block rounded-md bg-accent px-5 py-3 font-medium text-white no-underline transition-colors hover:bg-accent-hover"
             >
               Start exploring
             </Link>
@@ -145,7 +145,7 @@ export default function SuccessPage() {
           <div className="mt-8">
             <Link
               href="/founding"
-              className="inline-block rounded-md border border-accent px-5 py-3 font-medium text-accent no-underline transition-colors hover:bg-accent/10"
+              className="inline-block rounded-md border border-accent px-5 py-3 font-medium text-link no-underline transition-colors hover:bg-accent/10"
             >
               Back to founding page
             </Link>
@@ -166,7 +166,7 @@ export default function SuccessPage() {
           <div className="mt-8">
             <Link
               href="/"
-              className="inline-block rounded-md border border-accent px-5 py-3 font-medium text-accent no-underline transition-colors hover:bg-accent/10"
+              className="inline-block rounded-md border border-accent px-5 py-3 font-medium text-link no-underline transition-colors hover:bg-accent/10"
             >
               Back to TheoryMap
             </Link>

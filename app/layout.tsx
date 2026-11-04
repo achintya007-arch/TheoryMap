@@ -38,10 +38,10 @@ export default function RootLayout({
               TheoryMap
             </Link>
             <nav className="flex gap-4 text-sm">
-              <Link href="/roadmaps" className="text-muted hover:text-accent-hover">
+              <Link href="/roadmaps" className="text-muted hover:text-link-hover">
                 Roadmaps
               </Link>
-              <Link href="/connect" className="text-muted hover:text-accent-hover">
+              <Link href="/connect" className="text-muted hover:text-link-hover">
                 Connect
               </Link>
             </nav>

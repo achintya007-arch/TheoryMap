@@ -90,7 +90,7 @@ export default function FoundingCheckout() {
         at Razorpay checkout.
       </p>
       {error && (
-        <p className="mt-2 text-sm text-accent-hover" role="alert">
+        <p className="mt-2 text-sm text-link-hover" role="alert">
           {error}
         </p>
       )}
@@ -104,7 +104,7 @@ export default function FoundingCheckout() {
             }`}
           >
             {tier.highlight && (
-              <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-accent">
+              <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-link">
                 ★ Best value
               </div>
             )}
@@ -124,8 +124,8 @@ export default function FoundingCheckout() {
               onClick={() => startCheckout(tier.value, tier.href)}
               className={`mt-5 rounded-md px-4 py-3 text-center font-medium transition-colors ${
                 tier.highlight
-                  ? "bg-accent text-paper hover:bg-accent-hover"
-                  : "border border-accent text-accent hover:bg-accent/10"
+                  ? "bg-accent text-white hover:bg-accent-hover"
+                  : "border border-accent text-link hover:bg-accent/10"
               }`}
             >
               Pay {tier.price}

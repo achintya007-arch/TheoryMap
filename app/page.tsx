@@ -44,13 +44,13 @@ export default function HomePage() {
         <div className="mt-6 flex flex-wrap gap-3">
           <a
             href="#explore"
-            className="rounded-md bg-accent px-5 py-3 font-medium text-paper no-underline transition-colors hover:bg-accent-hover"
+            className="rounded-md bg-accent px-5 py-3 font-medium text-white no-underline transition-colors hover:bg-accent-hover"
           >
             Explore TheoryMap
           </a>
           <a
             href="#founding"
-            className="rounded-md border border-accent px-5 py-3 font-medium text-accent no-underline transition-colors hover:bg-accent/10"
+            className="rounded-md border border-accent px-5 py-3 font-medium text-link no-underline transition-colors hover:bg-accent/10"
           >
             Become a Founding Member
           </a>
@@ -81,7 +81,7 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
-        <p className="mt-6 font-display text-xl font-semibold text-accent">
+        <p className="mt-6 font-display text-xl font-semibold text-link">
           TheoryMap keeps everything connected.
         </p>
       </section>
@@ -120,7 +120,7 @@ export default function HomePage() {
               Each concept shows what to understand before and after it, and{" "}
               <Link
                 href="/roadmaps"
-                className="text-accent no-underline hover:text-accent-hover"
+                className="text-link no-underline hover:text-link-hover"
               >
                 suggested learning paths
               </Link>{" "}

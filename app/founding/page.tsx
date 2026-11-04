@@ -31,7 +31,7 @@ export default function FoundingPage() {
         <div className="mt-6">
           <a
             href="#pricing"
-            className="inline-block rounded-md bg-accent px-5 py-3 font-medium text-paper no-underline transition-colors hover:bg-accent-hover"
+            className="inline-block rounded-md bg-accent px-5 py-3 font-medium text-white no-underline transition-colors hover:bg-accent-hover"
           >
             See founding tiers
           </a>
@@ -56,7 +56,7 @@ export default function FoundingPage() {
             </ul>
           </div>
           <div className="rounded-md border border-accent/35 bg-accent/[0.08] p-4">
-            <div className="font-mono text-xs uppercase tracking-wider text-accent">
+            <div className="font-mono text-xs uppercase tracking-wider text-link">
               Founding Member
             </div>
             <ul className="mt-3 space-y-2 text-ink/90">
@@ -158,7 +158,7 @@ export default function FoundingPage() {
           href={GUMROAD_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-block rounded-md border border-accent px-5 py-3 font-medium text-accent no-underline transition-colors hover:bg-accent/10"
+          className="mt-4 inline-block rounded-md border border-accent px-5 py-3 font-medium text-link no-underline transition-colors hover:bg-accent/10"
         >
           Pay in USD on Gumroad
         </a>
@@ -166,7 +166,7 @@ export default function FoundingPage() {
 
       <p className="mt-16 border-t border-line pt-6 text-xs text-muted">
         Questions before you buy?{" "}
-        <Link href="/" className="text-accent no-underline hover:text-accent-hover">
+        <Link href="/" className="text-link no-underline hover:text-link-hover">
           Explore TheoryMap
         </Link>{" "}
         first — every concept page is free to read.

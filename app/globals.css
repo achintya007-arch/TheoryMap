@@ -2,10 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  TheoryMap design tokens — single source of truth.
+  Values sampled from the brand logo (public/logo.png):
+    brand blue   #2C38D8  (center node)
+    node cream   #ECE8E0  (the four dots)  -> ink
+    edge slate   #383850                   -> borders
+    backdrop     #0C0C14                   -> base
+  Stored as space-separated RGB channels so Tailwind opacity modifiers
+  (e.g. bg-accent/[0.08], text-ink/90) work via rgb(var(--x) / <alpha>).
+  All text/surface pairs verified ≥ WCAG AA.
+*/
 :root {
   color-scheme: dark;
+
+  --bg: 12 12 20; /* #0C0C14 deep navy base */
+  --surface: 20 20 31; /* #14141F cards */
+  --surface-raised: 28 28 42; /* #1C1C2A hover / raised */
+  --border: 42 42 60; /* #2A2A3C lines (from slate edge) */
+
+  --ink: 236 232 224; /* #ECE8E0 primary text (logo cream) */
+  --muted: 154 154 180; /* #9A9AB4 secondary text */
+
+  --accent: 44 56 216; /* #2C38D8 brand blue — fills, buttons, borders */
+  --accent-hover: 61 73 240; /* #3D49F0 fill hover */
+  --link: 124 134 245; /* #7C86F5 blue as text / links (AA on bg) */
+  --link-hover: 152 162 255; /* #98A2FF link hover */
+
+  --root: 244 182 61; /* #F4B63D gold — root notes / highlights only */
 }
 
 body {
   @apply bg-paper text-ink font-sans antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

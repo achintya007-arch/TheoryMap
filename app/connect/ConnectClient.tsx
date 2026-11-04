@@ -128,13 +128,13 @@ export default function ConnectClient({ nodes }: { nodes: NodeOption[] }) {
             <li className="font-display text-lg font-medium text-ink">{result.start}</li>
             {result.hops.map((hop, i) => (
               <li key={i} className="border-l-2 border-accent/40 pl-4">
-                <div className="font-mono text-xs uppercase tracking-wider text-accent">
+                <div className="font-mono text-xs uppercase tracking-wider text-link">
                   {hop.label} ↓
                 </div>
                 <p className="mt-1 text-sm text-muted">{hop.explanation}</p>
                 <Link
                   href={`/concept/${hop.toSlug}`}
-                  className="mt-1 inline-block font-display text-lg font-medium text-ink no-underline hover:text-accent-hover"
+                  className="mt-1 inline-block font-display text-lg font-medium text-ink no-underline hover:text-link-hover"
                 >
                   {hop.toTitle}
                 </Link>
