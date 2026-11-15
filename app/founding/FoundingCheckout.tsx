@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 // Razorpay payment links (live). The buyer's email is collected here and stashed
 // in localStorage so /success can activate the membership after the redirect
@@ -43,15 +43,23 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function FoundingCheckout() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function flagEmail(message: string) {
+    setError(message);
+    // Pull attention to the field that's blocking checkout.
+    inputRef.current?.focus();
+    inputRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
 
   function startCheckout(tierValue: string, href: string) {
     const trimmed = email.trim();
     if (!trimmed) {
-      setError("Enter your email so we can send your access link.");
+      flagEmail("Enter your email first — we send your access link there after payment.");
       return;
     }
     if (!EMAIL_RE.test(trimmed)) {
-      setError("That doesn't look like a valid email address.");
+      flagEmail("That doesn't look like a valid email address.");
       return;
     }
     setError("");
@@ -71,9 +79,10 @@ export default function FoundingCheckout() {
     <div className="mt-6">
       <label className="block">
         <span className="mb-1 block font-mono text-xs uppercase tracking-wide text-muted">
-          Your email
+          Your email <span className="text-accent">*</span>
         </span>
         <input
+          ref={inputRef}
           type="email"
           value={email}
           onChange={(e) => {
@@ -82,16 +91,21 @@ export default function FoundingCheckout() {
           }}
           placeholder="you@example.com"
           autoComplete="email"
-          className="w-full max-w-md rounded-md border border-line bg-card px-4 py-3 text-base text-ink placeholder-muted outline-none focus:border-accent"
+          aria-required="true"
+          aria-invalid={error ? "true" : undefined}
+          className={`w-full max-w-md rounded-md border bg-card px-4 py-3 text-base text-ink placeholder-muted outline-none focus:border-accent ${
+            error ? "border-red-500" : "border-line"
+          }`}
         />
       </label>
-      <p className="mt-2 text-sm text-muted">
-        We&apos;ll send your access link here after payment — use the same email
-        at Razorpay checkout.
-      </p>
-      {error && (
-        <p className="mt-2 text-sm text-link-hover" role="alert">
+      {error ? (
+        <p className="mt-2 text-sm font-medium text-red-400" role="alert">
           {error}
+        </p>
+      ) : (
+        <p className="mt-2 text-sm text-muted">
+          Required — we&apos;ll send your access link here after payment. Use the
+          same email at Razorpay checkout.
         </p>
       )}
 
