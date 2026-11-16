@@ -13,7 +13,7 @@ const GUMROAD_URL = "https://theorymap.gumroad.com/l/theorymap-founding";
 
 export default function FoundingPage() {
   return (
-    <main>
+    <main className="mx-auto max-w-3xl">
       {/* Hero */}
       <section>
         <div className="mb-1 font-mono text-xs uppercase tracking-wider text-muted">

@@ -37,10 +37,10 @@ export default function RootLayout({
           Skip to content
         </a>
         <SiteHeader />
-        <div id="main" className="mx-auto max-w-3xl px-5 py-10">
+        <div id="main" className="mx-auto max-w-5xl px-5 py-10 sm:px-6">
           {children}
         </div>
-        <footer className="mx-auto max-w-3xl px-5 pb-12">
+        <footer className="mx-auto max-w-5xl px-5 pb-12 sm:px-6">
           <div className="flex items-center gap-2 border-t border-line pt-6 text-xs text-muted">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.png" alt="" width={16} height={16} className="rounded" />

@@ -13,7 +13,7 @@ export default function RoadmapsPage() {
   const roadmaps = getRoadmaps();
 
   return (
-    <main>
+    <main className="mx-auto max-w-3xl">
       <div className="mb-1 font-mono text-xs uppercase tracking-wider text-muted">
         Roadmaps
       </div>

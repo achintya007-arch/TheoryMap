@@ -111,7 +111,7 @@ export default function Fretboard({
             type="button"
             onClick={() => setWin(i)}
             aria-pressed={i === win}
-            className={`min-h-9 rounded-md px-2.5 text-xs transition-colors ${
+            className={`min-h-11 rounded-md px-2.5 text-xs transition-colors ${
               i === win ? "bg-accent text-white" : "border border-line text-muted hover:text-link-hover"
             }`}
           >
@@ -223,7 +223,7 @@ function Toggle({
             type="button"
             onClick={() => onChange(i === 1)}
             aria-pressed={active}
-            className={`min-h-9 px-2.5 text-xs transition-colors ${
+            className={`min-h-11 px-2.5 text-xs transition-colors ${
               active ? "bg-accent text-white" : "text-muted hover:text-link-hover"
             }`}
           >

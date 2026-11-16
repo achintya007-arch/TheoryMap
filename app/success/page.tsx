@@ -79,7 +79,7 @@ export default function SuccessPage() {
   }, []);
 
   return (
-    <main>
+    <main className="mx-auto max-w-3xl">
       <div className="mb-1 font-mono text-xs uppercase tracking-wider text-link">
         Founding Member
       </div>

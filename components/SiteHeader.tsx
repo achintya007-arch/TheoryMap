@@ -16,10 +16,10 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-3">
+      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2.5 no-underline"
+          className="flex shrink-0 items-center gap-2 no-underline sm:gap-2.5"
           aria-label="TheoryMap home"
         >
           {/* Logo artwork already sits on the brand navy, so it blends into --bg */}
@@ -27,16 +27,16 @@ export default function SiteHeader() {
           <img
             src="/logo.png"
             alt=""
-            width={30}
-            height={30}
-            className="rounded-lg"
+            width={28}
+            height={28}
+            className="rounded-lg sm:h-[30px] sm:w-[30px]"
           />
-          <span className="font-display text-lg font-semibold text-ink">
+          <span className="font-display text-base font-semibold text-ink sm:text-lg">
             TheoryMap
           </span>
         </Link>
 
-        <nav className="flex items-center gap-1 text-sm" aria-label="Primary">
+        <nav className="flex items-center gap-0.5 text-sm sm:gap-1" aria-label="Primary">
           {NAV.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(item.href + "/");
@@ -45,7 +45,7 @@ export default function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-11 items-center rounded-md px-3 no-underline transition-colors ${
+                className={`flex min-h-11 items-center rounded-md px-2.5 no-underline transition-colors sm:px-3 ${
                   active
                     ? "font-medium text-link"
                     : "text-muted hover:text-link-hover"

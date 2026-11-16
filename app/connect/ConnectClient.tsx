@@ -62,7 +62,7 @@ export default function ConnectClient({ nodes }: { nodes: NodeOption[] }) {
   }, [from, to]);
 
   return (
-    <main>
+    <main className="mx-auto max-w-3xl">
       <h1 className="font-display text-3xl font-semibold text-ink">
         Connect two concepts
       </h1>

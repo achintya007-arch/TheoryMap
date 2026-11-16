@@ -70,7 +70,7 @@ export default async function ConceptPage({
       : [];
 
   return (
-    <main>
+    <main className="mx-auto max-w-3xl">
       <div className="mb-1 font-mono text-xs uppercase tracking-wider text-muted">
         {node.type} · {node.domain}
       </div>

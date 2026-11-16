@@ -178,7 +178,7 @@ export default function ChordDiagram({ chord }: { chord: ChordDef }) {
               type="button"
               onClick={() => setVi(i)}
               aria-pressed={i === vi}
-              className={`min-h-9 rounded-md px-2.5 text-xs transition-colors ${
+              className={`min-h-11 rounded-md px-2.5 text-xs transition-colors ${
                 i === vi
                   ? "bg-accent text-white"
                   : "border border-line text-muted hover:text-link-hover"

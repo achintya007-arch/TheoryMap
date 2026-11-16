@@ -114,7 +114,7 @@ export default function HomePage() {
           <h3 className="mb-4 font-mono text-xs uppercase tracking-wider text-muted">
             Core concepts
           </h3>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {core.map((n) => (
               <li key={n.slug}>
                 <Link
