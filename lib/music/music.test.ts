@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { formatNote, notePc, parseNote, pcAtFret, pcName, STANDARD_TUNING } from "./notes";
 import { getChordTones, chordName } from "./chords";
 import { getScaleNotes } from "./scales";
+import { CHORDS } from "@/content/chords";
 
 const names = (arr: { name: string }[]) => arr.map((x) => x.name);
 
@@ -94,4 +95,22 @@ describe("scales: note lists computed + correctly spelled", () => {
     expect(getScaleNotes("A", "minor_pentatonic").map((n) => n.degreeLabel)).toEqual(["1", "b3", "4", "5", "b7"]);
     expect(getScaleNotes("A", "blues").map((n) => n.degreeLabel)).toEqual(["1", "b3", "4", "b5", "5", "b7"]);
   });
+});
+
+describe("voicings: every fretted note is a chord tone (and all tones present)", () => {
+  for (const chord of CHORDS) {
+    const expected = new Set(getChordTones(chord.root, chord.quality).map((t) => notePc(t.note)));
+    for (const v of chord.voicings) {
+      it(`${chord.display} — ${v.label}`, () => {
+        const sounding = new Set<number>();
+        v.frets.forEach((f, i) => {
+          if (f >= 0) sounding.add(pcAtFret(STANDARD_TUNING[i], f));
+        });
+        // every sounding pitch class must be a chord tone
+        for (const pc of sounding) expect(expected.has(pc)).toBe(true);
+        // and every chord tone must actually sound somewhere in the shape
+        for (const pc of expected) expect(sounding.has(pc)).toBe(true);
+      });
+    }
+  }
 });
