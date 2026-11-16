@@ -1,22 +1,23 @@
 import Link from "next/link";
 import SearchBar, { type SearchItem } from "@/components/SearchBar";
 import FoundingCheckout from "./founding/FoundingCheckout";
+import HeroGraph from "@/components/HeroGraph";
+import Fretboard from "@/components/Fretboard";
 import { getAllNodes, getCoreNodes } from "@/lib/data";
 
-const PROBLEM_STEPS = [
-  "Learn Dorian",
-  "Need: Major Scale",
-  "Need: Scale Degrees",
-  "Need: Relative Minor",
-  "10 tabs open, still not sure how it fits together",
-];
-
 const FEATURES = [
-  "Connected theory concepts",
-  "Relationship explorer",
-  "Connect any two concepts",
-  "Learning position",
-  "Suggested learning paths",
+  {
+    title: "Explained edges",
+    body: "Not “related” — the exact reason two concepts connect, shown on both pages.",
+  },
+  {
+    title: "Playable fretboard",
+    body: "Any scale or mode, root in gold, note names or degrees — computed, not guessed.",
+  },
+  {
+    title: "Chord shapes",
+    body: "Real voicings with finger positions, barres, and the chord tones underneath.",
+  },
 ];
 
 export default function HomePage() {
@@ -32,113 +33,83 @@ export default function HomePage() {
 
   return (
     <main>
-      {/* Hero */}
-      <section>
-        <h1 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
-          Stop Opening 10 Tabs To Understand One Music Theory Concept
+      {/* Hero — centered (mockup 3) + graph visual (mockup 2) */}
+      <section className="pt-4 text-center">
+        <Link
+          href="#founding"
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs text-muted no-underline hover:border-accent"
+        >
+          <span aria-hidden="true">🎸</span> For rock &amp; blues guitarists ·{" "}
+          <span className="font-semibold text-root">Founding ₹299</span>
+        </Link>
+
+        <h1 className="mx-auto mt-5 max-w-[16ch] font-display text-4xl font-semibold leading-[1.03] tracking-tight text-ink sm:text-5xl">
+          The music theory that finally fits together.
         </h1>
-        <p className="mt-4 max-w-prose text-lg text-muted">
-          The connected guitar theory reference that shows not only what a
-          concept is, but how it fits into the rest of music theory.
+        <p className="mx-auto mt-4 max-w-[52ch] text-lg text-muted">
+          Learn a concept, see every explained connection, and play it on a real
+          fretboard — no more ten tabs and a headache.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
           <a
             href="#explore"
-            className="rounded-md bg-accent px-5 py-3 font-medium text-white no-underline transition-colors hover:bg-accent-hover"
+            className="rounded-lg bg-accent px-6 py-3.5 font-medium text-white no-underline transition-colors hover:bg-accent-hover"
           >
-            Explore TheoryMap
+            Start exploring — free
           </a>
-          <a
-            href="#founding"
-            className="rounded-md border border-accent px-5 py-3 font-medium text-link no-underline transition-colors hover:bg-accent/10"
+          <Link
+            href="/map"
+            className="rounded-lg border border-line px-6 py-3.5 font-medium text-ink no-underline transition-colors hover:border-accent"
           >
-            Become a Founding Member
-          </a>
+            See the map
+          </Link>
+        </div>
+
+        <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-line bg-card p-4 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.7)] sm:p-6">
+          <HeroGraph />
         </div>
       </section>
 
-      {/* Problem */}
+      {/* Feature grid */}
       <section className="mt-16 border-t border-line pt-10">
-        <h2 className="font-display text-xl font-semibold text-ink">
-          Sound familiar?
+        <div className="grid gap-4 sm:grid-cols-3">
+          {FEATURES.map((f) => (
+            <div
+              key={f.title}
+              className="rounded-xl border border-line bg-card p-5"
+            >
+              <h3 className="font-display text-lg font-semibold text-ink">
+                {f.title}
+              </h3>
+              <p className="mt-1.5 text-sm text-muted">{f.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Live showcase — real free fretboard */}
+      <section className="mt-16 border-t border-line pt-10">
+        <h2 className="font-display text-2xl font-semibold text-ink">
+          See it on the fretboard
         </h2>
         <p className="mt-2 max-w-prose text-muted">
-          One question on YouTube turns into a chain of half-finished
-          tabs, each explaining a piece of the picture but never the whole
-          thing.
+          Any scale or mode, any root — the root is gold, toggle note names and
+          degrees, flip for left-handed. Every position computed from the interval
+          formula. Here&apos;s the A minor pentatonic, free to explore.
         </p>
-        <ol className="mt-6 max-w-sm">
-          {PROBLEM_STEPS.map((step, i) => (
-            <li key={step}>
-              <div className="rounded-md border border-line bg-card px-4 py-3 text-ink">
-                {step}
-              </div>
-              {i < PROBLEM_STEPS.length - 1 && (
-                <div className="py-1 pl-4 font-mono text-muted" aria-hidden="true">
-                  ↓
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
-        <p className="mt-6 font-display text-xl font-semibold text-link">
-          TheoryMap keeps everything connected.
-        </p>
-      </section>
-
-      {/* How it works */}
-      <section className="mt-16 border-t border-line pt-10">
-        <h2 className="font-display text-xl font-semibold text-ink">
-          How it works
-        </h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-md border border-line bg-card p-4">
-            <h3 className="font-display text-lg font-medium text-ink">
-              Learn any concept
-            </h3>
-            <p className="mt-2 text-sm text-muted">
-              Every concept page leads with what it is, what it&apos;s built
-              from, and how it sounds — the essentials first, details
-              available when you want them.
-            </p>
-          </div>
-          <div className="rounded-md border border-line bg-card p-4">
-            <h3 className="font-display text-lg font-medium text-ink">
-              See the connections
-            </h3>
-            <p className="mt-2 text-sm text-muted">
-              Every page shows how a concept relates to others — what
-              it&apos;s built from, where it&apos;s applied, what it
-              contrasts with — and exactly how, in plain language.
-            </p>
-          </div>
-          <div className="rounded-md border border-line bg-card p-4">
-            <h3 className="font-display text-lg font-medium text-ink">
-              Follow learning paths
-            </h3>
-            <p className="mt-2 text-sm text-muted">
-              Each concept shows what to understand before and after it, and{" "}
-              <Link
-                href="/roadmaps"
-                className="text-link no-underline hover:text-link-hover"
-              >
-                suggested learning paths
-              </Link>{" "}
-              give you a starting point — not a course to complete.
-            </p>
-          </div>
+        <div className="mt-6">
+          <Fretboard root="A" scale="minor_pentatonic" />
         </div>
       </section>
 
-      {/* Explore */}
+      {/* Explore — search + core concepts */}
       <section id="explore" className="mt-16 border-t border-line pt-10">
-        <h2 className="font-display text-xl font-semibold text-ink">
+        <h2 className="font-display text-2xl font-semibold text-ink">
           Explore TheoryMap
         </h2>
         <div className="mt-6">
           <SearchBar nodes={searchIndex} />
         </div>
-
         <div className="mt-10">
           <h3 className="mb-4 font-mono text-xs uppercase tracking-wider text-muted">
             Core concepts
@@ -164,76 +135,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why TheoryMap exists */}
-      <section className="mt-16 border-t border-line pt-10">
-        <h2 className="font-display text-xl font-semibold text-ink">
-          Why TheoryMap exists
+      {/* Founding membership — checkout (gating unchanged) */}
+      <section id="founding" className="mt-16 border-t border-line pt-10">
+        <h2 className="font-display text-2xl font-semibold text-ink">
+          Become a Founding Member
         </h2>
         <p className="mt-2 max-w-prose text-muted">
-          Each of these tools is good at a different thing.
+          One payment, lifetime access — the full relationship map, the connect
+          tool, the interactive graph, and every chord diagram. Founding prices
+          are the lowest TheoryMap will ever be.
         </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-md border border-line bg-card p-4">
-            <div className="font-mono text-xs uppercase tracking-wider text-muted">
-              YouTube
-            </div>
-            <div className="mt-1 font-display text-lg font-medium text-ink">
-              Lessons
-            </div>
-            <p className="mt-2 text-sm text-muted">
-              Great for learning a specific technique or idea, taught from
-              start to finish.
-            </p>
-          </div>
-          <div className="rounded-md border border-line bg-card p-4">
-            <div className="font-mono text-xs uppercase tracking-wider text-muted">
-              ChatGPT
-            </div>
-            <div className="mt-1 font-display text-lg font-medium text-ink">
-              Answers
-            </div>
-            <p className="mt-2 text-sm text-muted">
-              Great for getting a clear answer to the exact question you ask
-              right now.
-            </p>
-          </div>
-          <div className="rounded-md border border-line bg-card p-4">
-            <div className="font-mono text-xs uppercase tracking-wider text-muted">
-              TheoryMap
-            </div>
-            <div className="mt-1 font-display text-lg font-medium text-ink">
-              Structure
-            </div>
-            <p className="mt-2 text-sm text-muted">
-              Shows where that answer sits in the wider system, so the next
-              question is easier too.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Current features */}
-      <section className="mt-16 border-t border-line pt-10">
-        <h2 className="font-display text-xl font-semibold text-ink">
-          Current features
-        </h2>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {FEATURES.map((feature) => (
-            <li
-              key={feature}
-              className="rounded-md border border-line bg-card px-4 py-3 text-ink"
-            >
-              {feature}
-            </li>
-          ))}
-        </ul>
+        <FoundingCheckout />
       </section>
 
       {/* FAQ */}
       <section className="mt-16 border-t border-line pt-10">
-        <h2 className="font-display text-xl font-semibold text-ink">
-          FAQ
-        </h2>
+        <h2 className="font-display text-2xl font-semibold text-ink">FAQ</h2>
         <div className="mt-6 space-y-3">
           <details className="rounded-md border border-line bg-card p-4">
             <summary className="cursor-pointer font-display text-base font-medium text-ink">
@@ -241,19 +158,18 @@ export default function HomePage() {
             </summary>
             <p className="mt-3 text-ink/90">
               No. TheoryMap is a reference you return to whenever you need to
-              understand a concept or see how it connects to others — not a
-              series of lessons to complete in order.
+              understand a concept or see how it connects to others — not a series
+              of lessons to complete in order.
             </p>
           </details>
           <details className="rounded-md border border-line bg-card p-4">
             <summary className="cursor-pointer font-display text-base font-medium text-ink">
-              Is this for beginners?
+              What&apos;s free and what&apos;s paid?
             </summary>
             <p className="mt-3 text-ink/90">
-              TheoryMap works best for guitarists who already play and want
-              to understand how the theory behind what they play fits
-              together — less useful if you&apos;ve never picked up a guitar
-              at all.
+              Every concept page is free to read — definitions, formulas, sound,
+              and the fretboard. Founding membership unlocks the full relationship
+              map, the connect tool, the interactive graph, and chord diagrams.
             </p>
           </details>
           <details className="rounded-md border border-line bg-card p-4">
@@ -261,10 +177,9 @@ export default function HomePage() {
               Why not just use ChatGPT?
             </summary>
             <p className="mt-3 text-ink/90">
-              ChatGPT is great for a one-off answer. TheoryMap is a fixed,
-              verified map you can return to — every concept links to the
-              others around it, so you build a consistent picture over time
-              instead of a new explanation every time you ask.
+              ChatGPT is great for a one-off answer. TheoryMap is a fixed, verified
+              map you return to — every concept links to the others around it, so
+              you build a consistent picture over time.
             </p>
           </details>
           <details className="rounded-md border border-line bg-card p-4">
@@ -272,25 +187,12 @@ export default function HomePage() {
               Will more content be added?
             </summary>
             <p className="mt-3 text-ink/90">
-              Yes. TheoryMap is in active development, with more concepts,
-              relationships, and learning paths being added — verified before
-              they&apos;re published.
+              Yes. TheoryMap is in active development — more concepts,
+              relationships, and shapes are being added and verified before they
+              ship.
             </p>
           </details>
         </div>
-      </section>
-
-      {/* Founding membership — email + tier checkout (same as /founding) */}
-      <section id="founding" className="mt-16 border-t border-line pt-10">
-        <h2 className="font-display text-xl font-semibold text-ink">
-          Become a Founding Member
-        </h2>
-        <p className="mt-2 max-w-prose text-muted">
-          One payment, lifetime access — the full relationship map, the connect
-          tool, and every roadmap. Founding prices are the lowest TheoryMap will
-          ever be.
-        </p>
-        <FoundingCheckout />
       </section>
     </main>
   );
