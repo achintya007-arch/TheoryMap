@@ -57,10 +57,10 @@ export default function GatedRelationships({
             ))}
           </ul>
           <Link
-            href="/founding"
+            href="/pricing?from=concept"
             className="mt-5 inline-block rounded-md bg-accent px-5 py-3 font-medium text-white no-underline transition-colors hover:bg-accent-hover"
           >
-            Unlock full access — ₹299
+            Unlock with Founding access
           </Link>
         </div>
       )}

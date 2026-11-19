@@ -66,6 +66,18 @@ export async function verifyToken(
   return { email, tier };
 }
 
+// Lightweight signature-only check (no DB) for cosmetic UI like the nav lock
+// state. The real gating still uses verifyToken (which also checks the DB).
+export function hasValidToken(token: string | undefined | null): boolean {
+  if (!token) return false;
+  try {
+    const decoded = jwt.verify(token, getSecret(), { algorithms: ["HS256"] });
+    return typeof decoded !== "string" && typeof decoded.email === "string";
+  } catch {
+    return false;
+  }
+}
+
 // Sets the HttpOnly access cookie on a route-handler response. The cookie is
 // long-lived; the token itself carries no expiry.
 export function setAuthCookie(response: NextResponse, token: string): void {

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function MapPage() {
   const cookieStore = await cookies();
   const member = await verifyToken(cookieStore.get(AUTH_COOKIE)?.value);
-  if (!member) redirect("/founding");
+  if (!member) redirect("/pricing?from=map");
 
   const data = getGraphData();
 

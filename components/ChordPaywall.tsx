@@ -12,10 +12,10 @@ export default function ChordPaywall() {
         for this chord and the rest of the map.
       </p>
       <Link
-        href="/founding"
+        href="/pricing?from=chords"
         className="mt-4 inline-block rounded-md bg-accent px-5 py-3 font-medium text-white no-underline transition-colors hover:bg-accent-hover"
       >
-        Unlock full access — ₹299
+        Unlock with Founding access
       </Link>
     </div>
   );

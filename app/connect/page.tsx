@@ -11,7 +11,7 @@ import ConnectClient from "./ConnectClient";
 export default async function ConnectPage() {
   const cookieStore = await cookies();
   const isMember = (await verifyToken(cookieStore.get(AUTH_COOKIE)?.value)) !== null;
-  if (!isMember) redirect("/founding");
+  if (!isMember) redirect("/pricing?from=connect");
 
   const nodes = getAllNodes()
     .map((n) => ({ slug: n.slug, title: n.title }))
