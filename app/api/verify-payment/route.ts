@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import { generateToken, type Tier } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { sendWelcomeEmail } from "@/lib/email";
+import { isCheatSheetPayment, fulfilCheatSheetViaWebhook } from "@/lib/cheatsheet";
 
 // Node runtime required: uses the crypto module and the Supabase service client.
 export const runtime = "nodejs";
@@ -59,7 +60,12 @@ export async function POST(request: Request) {
     event?: string;
     payload?: {
       payment?: {
-        entity?: { id?: string; email?: string; amount?: number };
+        entity?: {
+          id?: string;
+          email?: string;
+          amount?: number;
+          notes?: { product?: string } | null;
+        };
       };
     };
   };
@@ -79,6 +85,19 @@ export async function POST(request: Request) {
   const email = payment?.email;
   const amount = payment?.amount;
   const paymentId = payment?.id;
+
+  // Cheat sheet (₹149 one-off product) is handled entirely separately and must
+  // run BEFORE any tier logic: it never mints a token or writes to `members`,
+  // so it can never grant founding access. Identified by amount or product note.
+  if (typeof amount === "number" && paymentId && isCheatSheetPayment(amount, payment?.notes)) {
+    try {
+      await fulfilCheatSheetViaWebhook({ paymentId, email: email ?? null, amount });
+    } catch (e) {
+      console.error("[verify-payment] cheat-sheet fulfilment failed:", e);
+    }
+    // Acknowledge so Razorpay stops retrying (fulfilment is idempotent anyway).
+    return NextResponse.json({ received: true, note: "cheatsheet" }, { status: 200 });
+  }
 
   if (!email || typeof amount !== "number") {
     return NextResponse.json(
