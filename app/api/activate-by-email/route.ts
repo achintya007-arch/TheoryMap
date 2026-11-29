@@ -16,11 +16,12 @@ export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Derives the tier from the amount captured (in paise). ₹1 (100) is the test
-// link and maps to the lowest tier.
+// Derives the tier from the amount captured (in paise). ₹1 (100) maps to no tier
+// so a ₹1 payment can never grant founding access.
 function amountToTier(amountInPaise: number): Tier | null {
   switch (amountInPaise) {
-    case 100:
+    // ₹1 (100 paise) deliberately maps to NO tier: test-mode payments are free,
+    // so founding access is never granted for a ₹1 payment in any environment.
     case 29900:
       return "299";
     case 49900:

@@ -15,7 +15,8 @@ export const runtime = "nodejs";
 // amounts that don't match a known tier.
 function tierFromAmount(amountInPaise: number): Tier | null {
   switch (amountInPaise) {
-    case 100: // ₹1 test link
+    // ₹1 (100 paise) deliberately maps to NO tier: test-mode payments are free,
+    // so founding access is never granted for a ₹1 payment in any environment.
     case 29900:
       return "299";
     case 49900:
