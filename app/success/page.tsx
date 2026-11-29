@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 type Status = "activating" | "done" | "error" | "no-email";
@@ -9,6 +10,7 @@ const TIERS = ["299", "499", "999"];
 
 export default function SuccessPage() {
   const [status, setStatus] = useState<Status>("activating");
+  const router = useRouter();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -68,6 +70,10 @@ export default function SuccessPage() {
           // ignore
         }
         setStatus("done");
+        // Re-run the server components (root layout) so the nav picks up the
+        // freshly-set tm_access cookie and drops the lock icons without a hard
+        // reload.
+        router.refresh();
       } catch {
         if (!cancelled) setStatus("error");
       }
@@ -76,7 +82,8 @@ export default function SuccessPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+    // router from useRouter() is stable, so this still runs only once on mount.
+  }, [router]);
 
   return (
     <main className="mx-auto max-w-3xl">

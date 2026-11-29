@@ -42,20 +42,20 @@ type ConceptData = {
   label: string;
   type: string;
   core: boolean;
-  dim: boolean;
 };
 
 // Custom node: a rounded pill with a type dot. Core concepts get an accent ring.
+// Hover dim/highlight is applied via CSS on the React Flow node wrapper (see the
+// injected <style> in MapGraph) so the node array stays stable and hovering does
+// not trigger a re-render/flicker loop.
 function ConceptNodeView({ data, selected }: NodeProps<Node<ConceptData>>) {
   return (
     <div
-      className={`flex items-center gap-2 rounded-full border transition ${
+      className={`flex items-center gap-2 rounded-full border ${
         data.core
           ? "border-accent/80 bg-card px-3.5 py-2 font-semibold text-ink shadow-[0_0_0_4px_rgb(var(--accent)/0.12)]"
           : "border-line bg-paper px-3 py-1.5 text-muted"
-      } text-sm ${selected ? "ring-2 ring-link" : ""} ${
-        data.dim ? "opacity-25" : "opacity-100"
-      }`}
+      } text-sm ${selected ? "ring-2 ring-link" : ""}`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
       <span className={`h-2 w-2 shrink-0 rounded-full ${TYPE_DOT[data.type] ?? "bg-muted"}`} />
@@ -165,6 +165,10 @@ export default function MapGraph({
     return set;
   }, [hovered, data.edges]);
 
+  // The node array is intentionally independent of `hovered`/`neighbors` so it
+  // keeps a stable reference across hovers — React Flow then never re-renders the
+  // node under the cursor, which is what caused the hover flicker loop. Dimming
+  // and highlighting are done in CSS (injected <style> below) instead.
   const nodes: Node<ConceptData>[] = useMemo(
     () =>
       data.nodes.map((nd) => {
@@ -177,12 +181,23 @@ export default function MapGraph({
             label: nd.title,
             type: nd.type,
             core: nd.core,
-            dim: neighbors ? !neighbors.has(nd.slug) : false,
           },
         };
       }),
-    [data.nodes, posBySlug, neighbors]
+    [data.nodes, posBySlug]
   );
+
+  // CSS that dims non-neighbors and highlights the hovered node + its neighbors,
+  // without touching the node array. Slugs are kebab-case, so they're safe inside
+  // an attribute selector.
+  const dimCss = useMemo(() => {
+    const base = ".tm-map .react-flow__node{transition:opacity .15s ease}";
+    if (!neighbors) return base;
+    const keep = [...neighbors]
+      .map((id) => `.tm-map .react-flow__node[data-id="${id}"]`)
+      .join(",");
+    return `${base}.tm-map .react-flow__node{opacity:.22}${keep}{opacity:1}`;
+  }, [neighbors]);
 
   const edges: Edge[] = useMemo(
     () =>
@@ -241,7 +256,8 @@ export default function MapGraph({
   }
 
   return (
-    <div className="relative h-full w-full" onKeyDown={onKeyDown}>
+    <div className="tm-map relative h-full w-full" onKeyDown={onKeyDown}>
+      <style>{dimCss}</style>
       <ReactFlow
         nodes={nodes}
         edges={edges}
