@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FoundingCheckout from "../founding/FoundingCheckout";
+import CheatSheetCard from "@/components/CheatSheetCard";
 
 export const metadata: Metadata = {
   title: "Pricing — TheoryMap",
@@ -85,6 +86,20 @@ export default async function PricingPage({
           Founding tiers
         </h2>
         <FoundingCheckout />
+      </section>
+
+      {/* One-off digital product — separate from membership, no gated access. */}
+      <section className="mt-12 border-t border-line pt-10">
+        <h2 className="font-display text-xl font-semibold text-ink">
+          Just want the cheat sheet?
+        </h2>
+        <p className="mt-2 max-w-prose text-muted">
+          A standalone download — not a membership. It doesn&apos;t unlock the map,
+          Connect, or chord diagrams.
+        </p>
+        <div className="mt-6">
+          <CheatSheetCard />
+        </div>
       </section>
 
       {/* Payment FAQ */}
