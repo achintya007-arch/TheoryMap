@@ -117,3 +117,55 @@ export async function sendWelcomeEmail(to: string, token: string): Promise<boole
   }
   return true;
 }
+
+// Cheat-sheet (₹149 product) email. Delivery of the PDF to buyers is primarily
+// the on-page download link; this email is the FOUNDER's backup copy + sale
+// notice (with the PDF attached) so it can be forwarded manually until a domain
+// is verified in Resend. In sandbox mode Resend only delivers to the account
+// owner, so this always sends to FOUNDER_EMAIL. Returns false if it can't send.
+export async function sendCheatSheetEmail(args: {
+  buyerEmail: string | null;
+  paymentId: string;
+  pdf: Buffer;
+}): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const founder = process.env.FOUNDER_EMAIL;
+  if (!apiKey) {
+    console.warn("[email] RESEND_API_KEY not set — skipping cheat-sheet email.");
+    return false;
+  }
+  if (!founder) {
+    console.warn("[email] FOUNDER_EMAIL not set — skipping cheat-sheet email.");
+    return false;
+  }
+
+  const resend = new Resend(apiKey);
+  const buyer = args.buyerEmail || "(not captured)";
+  const text = [
+    "Fretboard Cheat Sheet — sale.",
+    "",
+    `Buyer email: ${buyer}`,
+    `Payment ID: ${args.paymentId}`,
+    "",
+    "The buyer gets the PDF from the on-page download link after paying. This",
+    "is your backup copy — forward it to the buyer if they ask (they'll email",
+    "you their payment ID). The PDF is attached.",
+    "",
+    "— TheoryMap",
+  ].join("\n");
+
+  const { error } = await resend.emails.send({
+    from: FROM,
+    to: [founder],
+    subject: `Fretboard Cheat Sheet sold — ${args.paymentId}`,
+    text,
+    attachments: [
+      { filename: "TheoryMap_Fretboard_Cheat_Sheet.pdf", content: args.pdf },
+    ],
+  });
+
+  if (error) {
+    throw new Error(`Resend cheat-sheet send failed: ${error.message ?? String(error)}`);
+  }
+  return true;
+}
