@@ -93,9 +93,21 @@ export async function fulfilCheatSheetViaWebhook(args: {
 
   try {
     const pdf = await getCheatSheetPdf();
-    await sendCheatSheetEmail({ buyerEmail: args.email, paymentId: args.paymentId, pdf });
+    const sent = await sendCheatSheetEmail({
+      buyerEmail: args.email,
+      paymentId: args.paymentId,
+      pdf,
+    });
+    if (sent) {
+      console.log("[cheatsheet] founder email sent for", args.paymentId);
+    } else {
+      // Skipped (missing RESEND_API_KEY / FOUNDER_EMAIL) — don't claim we sent
+      // it, so sent_at stays truthful and a retry/resend can try again.
+      await admin.from("purchases").update({ sent_at: null }).eq("payment_id", args.paymentId);
+      console.warn("[cheatsheet] founder email skipped (not configured) for", args.paymentId);
+    }
   } catch (e) {
-    // Non-fatal, but roll back the claim so a later retry can try again.
+    // Roll back the claim so a later retry can try again.
     await admin.from("purchases").update({ sent_at: null }).eq("payment_id", args.paymentId);
     console.error("[cheatsheet] founder email failed:", e);
   }
